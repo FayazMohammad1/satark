@@ -50,7 +50,7 @@ async def request_log(request: Request, call_next):
         rid = str(uuid.uuid4())
     try:
         response = await call_next(request)
-    except Exception:
+    except Exception:  # noqa: BLE001 - Keep dependency errors private at the HTTP boundary.
         response = JSONResponse({"detail": "Analysis dependency unavailable"}, status_code=503)
     response.headers["X-Request-Id"] = rid
     log.info("request", extra={"request_id": rid, "path": request.url.path, "status": response.status_code})

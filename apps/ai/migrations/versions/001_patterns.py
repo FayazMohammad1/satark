@@ -1,7 +1,6 @@
 from alembic import op
-from sqlalchemy import text
-
 from shield.retrieval import PATTERNS, vector
+from sqlalchemy import text
 
 revision = "001"
 down_revision = None

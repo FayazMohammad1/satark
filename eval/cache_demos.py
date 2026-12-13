@@ -6,10 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/ai"))
-from shield.normalize import parse  # noqa: E402
-from shield.providers import provider  # noqa: E402
-from shield.retrieval import retrieve  # noqa: E402
-from shield.service import fingerprint, validate_labels  # noqa: E402
+from shield.normalize import parse
+from shield.providers import provider
+from shield.retrieval import retrieve
+from shield.service import fingerprint, validate_labels
 
 
 def build():

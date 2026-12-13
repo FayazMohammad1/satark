@@ -4,7 +4,7 @@ New to the project? Start with the Phase 1 walkthrough. It traces one chat throu
 
 | Guide | What you will learn | Status |
 | --- | --- | --- |
-| [1 · Conversation Shield](phases/01-conversation-shield.md) | Run a synthetic demo, inspect data, configure providers, trace a request, read the code and reproduce checks | Implemented. Full-stack health after the AI startup fix awaits confirmation. |
+| [1 · Conversation Shield](phases/01-conversation-shield.md) | Run a synthetic demo, inspect data, configure providers, trace a request, read the code and reproduce checks | Implemented. [AI lint checkpoint](phases/01-conversation-shield.md#ai-lint-and-ocr-fallback-checkpoint) covers local tests and pending pinned CI verification. Full-stack health after the AI startup fix awaits confirmation. |
 | [2 · Intervention](phases/02-intervention.md) | Identity, consented contacts, alerts and the mock payment pause | Planned, awaiting explicit go-ahead |
 | [3 · Mobile](phases/03-mobile.md) | Flutter, native Android signals and independent permission switches | Planned |
 | [4 · Intelligence and recovery](phases/04-intelligence-recovery.md) | Consented ScamBait, investigator graph and recovery documents | Planned |

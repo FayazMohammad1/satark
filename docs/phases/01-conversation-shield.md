@@ -242,3 +242,9 @@ Paths in each table are relative to its heading. Follow the links to open the im
 | [run_eval.py](../../eval/run_eval.py) | Runs fresh predictions and compares them against expected stages. Reports per-stage and per-demo results. |
 | [cache_demos.py](../../eval/cache_demos.py) | Generates candidate cached demo responses from a configured live provider for review. |
 | [media/build.sh](../../eval/media/build.sh) | Uses eSpeak NG and Pillow to create synthetic WAV/PNG files and computes the approved hash manifest. |
+
+### AI lint and OCR fallback checkpoint
+
+The Phase 1 push stopped at Ruff before pytest or evaluation ran. The AI migration, tests and eval scripts now use the import order reported by CI and omit stale lint directives. The parser and offline classifier use explicit regex flags, and the parser builds each message with a dictionary literal. The AI service still returns its generic 503 response for unexpected dependency failures. If provider OCR fails, the normalizer logs a fixed warning before trying Tesseract. The warning omits the provider exception and uploaded content.
+
+From the repository root on Python 3.12, run `pip install -r apps/ai/requirements.txt && ruff check apps/ai eval && python -m pytest apps/ai && python eval/run_eval.py`. The pinned install was blocked locally by package availability, so the Ruff 0.17.7 result awaits CI. With cached dependencies on Python 3.12.16, pytest passed all 12 tests. The new mocked OCR test failed against the previous code at the missing warning and passed after the change. Offline evaluation matched 232/232 stages and scored all 20 normal chats at zero. `python packages/contracts/generate.py --check` also passed.

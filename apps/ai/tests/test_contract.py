@@ -5,7 +5,7 @@ from typing import get_args
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "apps/ai"))
-from shield.models import Stage, Tactic  # noqa: E402
+from shield.models import Stage, Tactic
 
 
 def test_taxonomy_matches_both_contracts_and_model():

@@ -2,6 +2,7 @@ import base64
 import binascii
 import hashlib
 import json
+import logging
 import os
 import re
 import subprocess
@@ -23,15 +24,19 @@ def parse(text, export=False):
         match = EXPORT.match(line)
         if match:
             ts, sender, body = match.groups()
-        elif export and rows and not re.match(r"(?:You|Me|User|Sender|Scammer):", line, re.I):
+        elif export and rows and not re.match(r"(?:You|Me|User|Sender|Scammer):", line, re.IGNORECASE):
             rows[-1]["text"] += "\n" + clean(line)
             continue
         else:
-            match = re.match(r"(You|Me|User|Sender|Scammer):\s*(.*)", line, re.I)
+            match = re.match(r"(You|Me|User|Sender|Scammer):\s*(.*)", line, re.IGNORECASE)
             sender, body = match.groups() if match else ("Sender", line)
             ts = ""
-        rows.append(dict(message_id=f"m_{len(rows)+1}", sender="user" if sender.lower() in {"you", "me", "user"} else "scammer",
-                         ts=ts, text=clean(body)))
+        rows.append({
+            "message_id": f"m_{len(rows) + 1}",
+            "sender": "user" if sender.lower() in {"you", "me", "user"} else "scammer",
+            "ts": ts,
+            "text": clean(body),
+        })
     if not rows or len(rows) > 200 or sum(len(r["text"]) for r in rows) > 64000:
         raise ValueError("Invalid transcript length")
     return Messages(messages=[Message(**r) for r in rows])
@@ -53,8 +58,8 @@ def normalize(upload, llm):
     if llm:
         try:
             return parse(llm.ocr(data, "image/" + upload.kind))
-        except Exception:
-            pass  # Retry with the local OCR engine.
+        except Exception:  # noqa: BLE001 - Any provider failure should fall back to local OCR.
+            logging.getLogger("uvicorn.error").warning("Provider OCR failed, retrying with Tesseract")
     result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng+tam"], input=data,
                             capture_output=True, check=True, timeout=30)
     return parse(result.stdout.decode())

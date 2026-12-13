@@ -7,12 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from shield import service  # noqa: E402
-from shield.normalize import parse, ROOT  # noqa: E402
-from shield.offline import classify  # noqa: E402
-from shield.retrieval import vector  # noqa: E402
-from shield.models import Upload  # noqa: E402
-from shield.normalize import normalize  # noqa: E402
+from shield import service
+from shield.models import Upload
+from shield.normalize import ROOT, normalize, parse
+from shield.offline import classify
+from shield.retrieval import vector
 
 client = TestClient(service.app)
 

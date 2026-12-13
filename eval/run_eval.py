@@ -8,10 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/ai"))
-from shield.normalize import parse  # noqa: E402
-from shield.offline import classify  # noqa: E402
-from shield.providers import provider  # noqa: E402
-from shield.retrieval import retrieve  # noqa: E402
+from shield.normalize import parse
+from shield.offline import classify
+from shield.providers import provider
+from shield.retrieval import retrieve
 
 
 def evaluate(mode):

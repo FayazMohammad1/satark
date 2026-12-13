@@ -23,12 +23,12 @@ def classify(messages: Messages) -> Labels:
         en, ta = NEUTRAL
         if msg.sender != "user":
             for name, pattern, weight, tags, reason, local in RULES:
-                if re.search(pattern, msg.text, re.I):
+                if re.search(pattern, msg.text, re.IGNORECASE):
                     stage, delta, tactics, en, ta = name, weight, list(tags), reason, local
                     if name == "fear_or_reward":
-                        tactics = ["too_good_to_be_true" if re.search(r"double|earn|guaranteed|bonus", msg.text, re.I) else "fear"]
+                        tactics = ["too_good_to_be_true" if re.search(r"double|earn|guaranteed|bonus", msg.text, re.IGNORECASE) else "fear"]
                     break
-            if re.search(r"(share|send) (your |the )?(otp|one.time code)|install remote", msg.text, re.I):
+            if re.search(r"(share|send) (your |the )?(otp|one.time code)|install remote", msg.text, re.IGNORECASE):
                 tactics.append("otp_or_remote_access_request")
                 delta = max(delta, 15)
         entities = [Entity(type="upi", value=x) for x in re.findall(r"\b[\w.-]+@demo\b", msg.text)]
