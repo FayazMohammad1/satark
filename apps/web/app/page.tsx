@@ -1,6 +1,6 @@
 "use client";
 import {useEffect, useRef, useState} from "react";
-import {analyze, importChat, stream, type Analysis, type Upload} from "../../../packages/contracts/generated/typescript/public";
+import {analyze, importChat, stream, type Analysis, type Intervention, type Upload} from "../../../packages/contracts/generated/typescript/public";
 import corpus from "../../../eval/chats.json";
 import {Button} from "../components/button";
 
@@ -10,6 +10,11 @@ const stages = ["contact","authority","fear_or_reward","isolation","payment_ask"
 const stageNames = ["Contact","Authority","Fear or reward","Isolation","Payment request"];
 const title = (s:string) => stageNames[stages.indexOf(s as typeof stages[number])] || s;
 const demoText = (n:number) => demos[n].messages.map(m=>m.text).join("\n");
+const warnings: Record<Exclude<Intervention, "none">, {en: string; ta: string}> = {
+  warning: {en: "This conversation shows signs of pressure. Pause and check with someone you trust.", ta: "இந்த உரையாடலில் அழுத்தம் கொடுக்கும் அறிகுறிகள் உள்ளன. சற்று நிதானித்து, நீங்கள் நம்பும் ஒருவரிடம் கேளுங்கள்."},
+  high_risk: {en: "This conversation is high risk. Speak to someone you trust before sending money.", ta: "இந்த உரையாடலில் ஆபத்து அதிகம். பணம் அனுப்பும் முன் நீங்கள் நம்பும் ஒருவரிடம் பேசுங்கள்."},
+  payment_after_isolation: {en: "The sender asked for money after urging secrecy. Pause and speak to someone you trust.", ta: "ரகசியமாக வைத்திருக்கச் சொன்ன பிறகு பணம் கேட்கிறார்கள். சற்று நிதானித்து, நீங்கள் நம்பும் ஒருவரிடம் பேசுங்கள்."},
+};
 function scrub(text:string) {
   return text.split(/\r?\n/).map(line=>{
     const prefix = line.match(/^\[?\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?\]?\s*(?:-\s*)?(?=[^:]{1,80}:)/i)?.[0] || "";
@@ -95,7 +100,11 @@ export default function Shield() {
       <Button className="primary" disabled={busy || (tab==="paste"&&!paste.trim()) || (tab==="file"&&!file)} onClick={submit}>{busy?"Analysing…":"Analyse conversation"}<span aria-hidden="true">→</span></Button>
       {error&&<p role="alert">{error}</p>}</section>
       <section className="risk panel"><h2>Risk meter</h2><div className="score" aria-live="polite">{state?score:"—"}<small>/ 100</small></div>
-      <meter aria-label="Conversation risk" min={0} max={100} value={score}/><p>{latest?title(latest.label.stage):"Waiting for analysis"}</p></section></aside>
+      <meter aria-label="Conversation risk" min={0} max={100} value={score}/><p>{latest?title(latest.label.stage):"Waiting for analysis"}</p>
+      {latest?.intervention && latest.intervention !== "none" &&
+        <div className="warning" role="status" lang={lang}>{warnings[latest.intervention][lang]}</div>}
+      {state?.status==="complete" && <p><a href={"/mock-upi?conversation="+state.id}>Check a mock UPI payment</a></p>}
+      </section></aside>
       <section className="panel timeline"><div className="head"><h2>Stage timeline</h2><select aria-label="Explanation language" value={lang} onChange={e=>setLang(e.target.value as "en"|"ta")}><option value="en">English</option><option value="ta">தமிழ்</option></select></div>
       {frames.length===0?<div className="preview"><h3>{tab==="demo"?demoNames[selected]:"Conversation stages"}</h3><p>{tab==="demo"?"Message preview":"Analyse a synthetic chat to see its timeline."}</p>
       {tab==="demo"&&demos[selected].messages.map((m,i)=><div className="line" key={i}><span className="dot"/><blockquote>{m.text}</blockquote></div>)}</div>:

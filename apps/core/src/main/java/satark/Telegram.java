@@ -45,13 +45,13 @@ class BotClient implements TelegramGateway {
 
 @RestController
 class Telegram {
-    private final String secret, web;
+    private final String secret;
     private final TelegramGateway bot;
     private final Conversations conversations;
     private final JdbcTemplate db;
     Telegram(TelegramGateway bot,@Value("${TELEGRAM_WEBHOOK_SECRET:}") String secret,
-             @Value("${PUBLIC_WEB_URL:http://localhost:3000}") String web,Conversations conversations,JdbcTemplate db) {
-        this.secret=secret; this.web=web; this.conversations=conversations; this.db=db;
+             Conversations conversations,JdbcTemplate db) {
+        this.secret=secret; this.conversations=conversations; this.db=db;
         this.bot=bot;
     }
     @PostMapping("/webhooks/telegram")
@@ -75,12 +75,12 @@ class Telegram {
                     var photo=message.get("photo");
                     upload=bot.screenshot(photo.get(photo.size()-1));
                 } else return Map.of("status","ignored");
-                id=conversations.create(upload,"telegram");
+                id=conversations.create(upload,"telegram",null);
                 db.update("UPDATE core.telegram_updates SET conversation_id=? WHERE update_id=?",id,uid);
             }
             var verdict=conversations.analyze(id);
             bot.reply(chat,"Conversation Shield · "+verdict.score()+"/100 · "+verdict.stage()+"\n"+
-                Conversations.str(verdict.frames().getLast().label(),"explanation_en")+"\n"+web+"/?conversation="+id);
+                Conversations.str(verdict.frames().getLast().label(),"explanation_en"));
         } catch (ResponseStatusException e) {
             if (e.getStatusCode().value()!=422) throw e;
             bot.reply(chat,"Please send synthetic chat text or the reviewed PNG as a file, preserving its original bytes.");

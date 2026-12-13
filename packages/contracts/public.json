@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Satark public",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "paths": {
     "/api/conversations/import": {
@@ -30,6 +30,9 @@
           },
           "default": {
             "description": "Invalid input or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
           }
         },
         "requestBody": {
@@ -41,7 +44,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/conversations/{id}/analyze": {
@@ -69,6 +77,12 @@
           },
           "default": {
             "description": "Invalid input or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          },
+          "404": {
+            "description": "Conversation does not exist or belongs to another account."
           }
         },
         "parameters": [
@@ -82,7 +96,12 @@
             }
           }
         ],
-        "description": "Idempotently label all remaining messages and return the terminal snapshot. Each committed prefix is published to the live stream."
+        "description": "Idempotently label all remaining messages and return the terminal snapshot. Each committed prefix is published to the live stream.",
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/conversations/{id}/stream": {
@@ -110,6 +129,12 @@
           },
           "default": {
             "description": "Invalid input or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          },
+          "404": {
+            "description": "Conversation does not exist or belongs to another account."
           }
         },
         "parameters": [
@@ -123,7 +148,12 @@
             }
           }
         ],
-        "description": "Each SSE data field is a complete Analysis snapshot. First event contains the latest committed frames. Stream closes on complete. Reconnect to recover."
+        "description": "Each SSE data field is a complete Analysis snapshot. First event contains the latest committed frames. Stream closes on complete. Reconnect to recover.",
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/health": {
@@ -197,6 +227,389 @@
             "telegramSecret": []
           }
         ]
+      }
+    },
+    "/api/session/login": {
+      "post": {
+        "operationId": "signIn",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "description": "Authenticate a seeded demo account. Returns an HttpOnly, SameSite=Strict session cookie valid for one hour."
+      }
+    },
+    "/api/session": {
+      "get": {
+        "operationId": "account",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/session/logout": {
+      "post": {
+        "operationId": "signOut",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/contacts": {
+      "get": {
+        "operationId": "contacts",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "inviteContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInput"
+              }
+            }
+          }
+        },
+        "description": "Citizen invites a seeded family account. Pending and active contacts count toward the limit of three."
+      }
+    },
+    "/api/contacts/{id}/accept": {
+      "post": {
+        "operationId": "acceptContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Only the invited family account can accept. Consent enables summaries and configured delivery channels."
+      }
+    },
+    "/api/contacts/{id}/revoke": {
+      "post": {
+        "operationId": "revokeContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Either party can withdraw. The inbox and queued delivery check consent."
+      }
+    },
+    "/api/alerts/family": {
+      "get": {
+        "operationId": "familyAlerts",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyAlert"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "Family-only inbox of contextual summaries from currently active contacts."
+      },
+      "post": {
+        "operationId": "requestFamilyAlert",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationId"
+              }
+            }
+          }
+        },
+        "description": "Owner explicitly shares an existing qualifying incident with currently active contacts. Repeats deduplicate per invitation."
+      }
+    },
+    "/api/alerts/{id}/ack": {
+      "post": {
+        "operationId": "acknowledge",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Recipient acknowledges one visible alert. Repeated acknowledgement is idempotent."
+      }
+    },
+    "/api/risk/check-payment": {
+      "post": {
+        "operationId": "checkPayment",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentCheck"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired session."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          }
+        },
+        "description": "Owner checks a synthetic payee. A risky new payee pauses until the optional ten-minute cooldown expires. An unanalysed conversation without an incident returns pending."
       }
     }
   },
@@ -355,12 +768,16 @@
           },
           "score": {
             "type": "integer"
+          },
+          "intervention": {
+            "$ref": "#/components/schemas/Intervention"
           }
         },
         "required": [
           "message",
           "label",
-          "score"
+          "score",
+          "intervention"
         ],
         "additionalProperties": false
       },
@@ -417,6 +834,180 @@
       "TelegramUpdate": {
         "type": "object",
         "additionalProperties": true
+      },
+      "Intervention": {
+        "type": "string",
+        "enum": [
+          "none",
+          "warning",
+          "high_risk",
+          "payment_after_isolation"
+        ],
+        "description": "Citizen warning reason at this frame. High risk and payment after isolation qualify for the planned family alert and simulated payment pause. Ordered payment takes precedence and remains active on later turns."
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "citizen",
+              "family"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "ContactInput": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "additionalProperties": false
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "citizen": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "citizen",
+          "family",
+          "state",
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "FamilyAlert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "citizen": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "acknowledged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "citizen",
+          "summary",
+          "created",
+          "acknowledged"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentInput": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "payee": {
+            "type": "string",
+            "enum": [
+              "new@demo",
+              "known@demo"
+            ]
+          },
+          "startCooldown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "conversationId",
+          "payee",
+          "startCooldown"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentCheck": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "pause",
+              "pending"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "cooldownUntil": {
+            "type": "string"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            }
+          }
+        },
+        "required": [
+          "decision",
+          "reason",
+          "cooldownUntil",
+          "contacts"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -424,6 +1015,11 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Telegram-Bot-Api-Secret-Token"
+      },
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "satark_session"
       }
     }
   }

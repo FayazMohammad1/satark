@@ -13,7 +13,7 @@ class TelegramTest {
     final JdbcTemplate db = mock(JdbcTemplate.class);
     final Conversations conversations = mock(Conversations.class);
     final ObjectMapper json = new ObjectMapper();
-    final Telegram telegram = new Telegram(gateway,"test-secret","https://satark.invalid",conversations,db);
+    final Telegram telegram = new Telegram(gateway,"test-secret",conversations,db);
 
     @Test void missingSecretClosesIntake() {
         when(gateway.configured()).thenReturn(true);

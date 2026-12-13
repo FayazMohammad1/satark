@@ -1,4 +1,8 @@
 import {expect,test} from "@playwright/test";
+test.beforeEach(async({page})=>{
+  const login=await page.request.post("/api/session/login",{data:{username:"citizen",password:process.env.PASSWORD_CITIZEN||"citizen-demo"}});
+  expect(login.ok()).toBeTruthy();
+});
 for(const name of ["Digital arrest","KYC update","Part-time task"]) {
   test(name,async({page})=>{
     await page.goto("/");
@@ -6,10 +10,13 @@ for(const name of ["Digital arrest","KYC update","Part-time task"]) {
     await page.getByRole("button",{name:"Analyse conversation"}).click();
     await expect(page.locator("ol li")).toHaveCount(5);
     await expect(page.locator(".points")).toHaveText(["0 / 100","12 / 100","28 / 100","53 / 100","90 / 100"]);
+    await expect(page.getByRole("status").filter({hasText:"after urging secrecy"})).toBeVisible();
     await page.getByLabel("Explanation language").selectOption("ta");
     await expect(page.locator("li [lang=ta]").last()).toContainText("பணம்");
+    await expect(page.locator(".warning[lang=ta]")).toContainText("பணம்");
     await page.reload();
     await expect(page.locator("li .points").last()).toHaveText("90 / 100");
+    await expect(page.locator(".warning")).toContainText("after urging secrecy");
   });
 }
 

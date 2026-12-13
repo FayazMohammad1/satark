@@ -11,6 +11,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import satark.client.InternalApi;
 
+@org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 public class App {
     public static void main(String[] args) { SpringApplication.run(App.class, args); }

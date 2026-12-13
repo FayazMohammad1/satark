@@ -6,6 +6,10 @@ export async function forward(request: Request, path: string) {
     const value = request.headers.get(h);
     if (value) headers.set(h, value);
   }
+  if (path.startsWith("/api/")) {
+    const session = request.headers.get("cookie")?.split(";").map(c=>c.trim()).find(c=>c.startsWith("satark_session="));
+    if (session) headers.set("cookie",session);
+  }
   let status = 502;
   try {
     let body: Blob | undefined;
@@ -29,8 +33,11 @@ export async function forward(request: Request, path: string) {
     const res = await fetch((process.env.CORE_URL || "http://core:8080") + path,
       {method:request.method, headers, body, signal:request.signal, cache:"no-store"});
     status = res.status;
-    return new Response(res.body, {status, headers: {"Content-Type":res.headers.get("content-type") || "application/json",
-      "X-Request-Id":id, "Cache-Control":"no-store, no-transform","X-Accel-Buffering":"no"}});
+    const reply = new Headers({"Content-Type":res.headers.get("content-type") || "application/json",
+      "X-Request-Id":id, "Cache-Control":"no-store, no-transform","X-Accel-Buffering":"no"});
+    const cookie = res.headers.get("set-cookie");
+    if (cookie && path.startsWith("/api/session/")) reply.set("set-cookie",cookie);
+    return new Response(res.body,{status,headers:reply});
   } catch {
     return Response.json({detail:"Core unavailable"}, {status, headers:{"X-Request-Id":id}});
   } finally {

@@ -32,4 +32,70 @@ class PublicApi {
     if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
     return jsonDecode(response.body);
   }
+  Future<dynamic> signIn(Object body) async {
+    final url = Uri.parse('$base/api/session/login');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> account() async {
+    final url = Uri.parse('$base/api/session');
+    final response = await client.get(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> signOut() async {
+    final url = Uri.parse('$base/api/session/logout');
+    final response = await client.post(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> contacts() async {
+    final url = Uri.parse('$base/api/contacts');
+    final response = await client.get(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> inviteContact(Object body) async {
+    final url = Uri.parse('$base/api/contacts');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> acceptContact(String id) async {
+    final url = Uri.parse('$base/api/contacts/${Uri.encodeComponent(id)}/accept');
+    final response = await client.post(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> revokeContact(String id) async {
+    final url = Uri.parse('$base/api/contacts/${Uri.encodeComponent(id)}/revoke');
+    final response = await client.post(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> familyAlerts() async {
+    final url = Uri.parse('$base/api/alerts/family');
+    final response = await client.get(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> requestFamilyAlert(Object body) async {
+    final url = Uri.parse('$base/api/alerts/family');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> acknowledge(String id) async {
+    final url = Uri.parse('$base/api/alerts/${Uri.encodeComponent(id)}/ack');
+    final response = await client.post(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> checkPayment(Object body) async {
+    final url = Uri.parse('$base/api/risk/check-payment');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
 }

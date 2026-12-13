@@ -4,6 +4,8 @@
 
 ## First ten minutes
 
+For the current checkout, sign in as **citizen** with **citizen-demo** before choosing a conversation. Phase 2 isolates pre-upgrade imports and unpaired Telegram transcripts. [Current account and ownership walkthrough](02-intervention.md)
+
 1. From the directory containing `README.md`, start Docker Desktop and run the command below. The first build downloads packages and images.
 2. When Compose reports ready, open [the local web app](http://localhost:3000). Select **Digital arrest** and **Analyse conversation**. The expected scores are **0 → 12 → 28 → 53 → 90**. Switch to **தமிழ்** for the Tamil explanations.
 3. Reload the conversation URL. Core reads the saved messages and scores from PostgreSQL. Try pasting a new synthetic conversation to exercise analysis outside the demo cache.
@@ -39,7 +41,7 @@ PostgreSQL runs as **one container**. A schema is a named set of tables inside a
 4. **Label.** The browser opens `/api/conversations/{id}/stream` and posts to `/api/conversations/{id}/analyze`. Core calls `/internal/label`. Exact demos use cached labels. On a cache miss, AI retrieves the three closest synthetic scripts using pgvector. A configured provider receives these examples and the messages. The default offline classifier uses local phrase rules. Each label carries its stage, tactics, risk increment and explanations.
 5. **Score.** Java sums increments in message order. In the digital-arrest demo, authority contributes 12 and fear contributes 16. Isolation contributes 18 plus a 7-point ordered-stage bonus. The payment request contributes 25 plus a 12-point bonus. Each bonus applies once and the total caps at 100.
 6. **Display and recover.** Core commits each labelled turn and publishes a snapshot. The UI reveals the committed frames in sequence. A reconnect reads the latest saved snapshot. A repeated analysis call can return a completed analysis or resume at its saved frame count.
-7. **Telegram entry point.** A forwarded synthetic message reaches `/webhooks/telegram` through web. Core checks the webhook secret, looks up the update receipt, imports and analyses the chat, then replies with a verdict and link. Telegram may recompress photos, so send the reviewed PNG as a document to preserve its hash.
+7. **Telegram entry point.** A forwarded synthetic message reaches `/webhooks/telegram` through web. Core checks the webhook secret, looks up the update receipt, imports and analyses the chat, then replies with a verdict. Phase 2 keeps unpaired Telegram transcripts outside browser accounts. Telegram may recompress photos, so send the reviewed PNG as a document to preserve its hash.
 
 ## Database and Docker operations
 
@@ -76,7 +78,7 @@ Use synthetic data. Keep actual credentials in the local environment or an ignor
 | `AI_URL`, `CORE_URL` | Core calls AI over the private network. Web’s proxy defaults to the core service address. |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | `offline` is the default. Choose `openai` or `gemini` with a compatible model and key to label new synthetic chats or use cloud vision. Live requests can incur charges. |
 | `WHISPER_API_KEY` | Needed for approved WAV uploads unless the configured OpenAI key supplies it. The input is an uploaded recording. |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_WEB_URL` | Enable bot replies, authenticate inbound webhooks and build conversation links. Register the reachable HTTPS webhook and matching secret with Telegram. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_WEB_URL` | Enable bot replies and authenticate inbound webhooks. The public HTTPS origin now also selects secure session cookies. Register the reachable HTTPS webhook and matching secret with Telegram. |
 | `SATARK_DATA` | The AI image sets this to `/data` for cached responses and the fixture manifest. Host development falls back to the repository’s `eval` directory. |
 
 For exact dependency versions, host installation commands and the Telegram setup sequence, see the [decision log](../DECISIONS.md) and [developer setup](../../README.md#development-and-verification).

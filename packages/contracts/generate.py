@@ -29,7 +29,7 @@ def ts_type(schema):
     if schema["type"] == "object":
         fields = schema.get("properties", {})
         return "{ " + "; ".join(f"{k}: {ts_type(v)}" for k, v in fields.items()) + " }" if fields else "Record<string, unknown>"
-    return {"string": "string", "integer": "number"}[schema["type"]]
+    return {"string": "string", "integer": "number", "boolean": "boolean"}[schema["type"]]
 
 
 for spec in ("public", "internal"):
@@ -51,7 +51,7 @@ for spec in ("public", "internal"):
             body = ts_type(req["content"]["application/json"]["schema"]) if req else None
             res = ts_type(next(iter(content.values()))["schema"])
             args = (["id: string"] if has_id else []) + ([f"body: {body}"] if body else [])
-            secured = bool(op.get("security"))
+            secured = any("telegramSecret" in rule for rule in op.get("security", []))
             if secured:
                 args.append("secret: string")
             tpath = "`" + path.replace("{id}", "${encodeURIComponent(id)}") + "`"

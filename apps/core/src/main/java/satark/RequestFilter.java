@@ -27,7 +27,16 @@ class LocalLimiter implements RateLimiter {
 class RequestFilter extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger(RequestFilter.class);
     private final RateLimiter limiter;
-    RequestFilter(RateLimiter limiter) { this.limiter = limiter; }
+    private final Sessions sessions;
+    RequestFilter(RateLimiter limiter, Sessions sessions) { this.limiter = limiter; this.sessions = sessions; }
+
+    private String bucketKey(HttpServletRequest req) {
+        if (req.getCookies() != null && !req.getRequestURI().equals("/api/session/login")) {
+            try { return "account:" + sessions.account(req).username(); }
+            catch (org.springframework.web.server.ResponseStatusException ignored) { /* Use the anonymous IP quota. */ }
+        }
+        return "peer:" + req.getRemoteAddr();
+    }
 
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws IOException, ServletException {
@@ -38,7 +47,7 @@ class RequestFilter extends OncePerRequestFilter {
         res.setHeader("X-Request-Id", id);
         try (var ignored = MDC.putCloseable("request_id", id)) {
             if (req.getContentLengthLong() > 8_100_000) res.sendError(413);
-            else if (!req.getRequestURI().equals("/api/health") && !limiter.allow(req.getRemoteAddr())) {
+            else if (!req.getRequestURI().equals("/api/health") && !limiter.allow(bucketKey(req))) {
                 res.setHeader("Retry-After", "60");
                 res.sendError(429);
             } else chain.doFilter(req, res);

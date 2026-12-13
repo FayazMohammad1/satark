@@ -22,4 +22,37 @@ public record PublicApi(RestClient http) {
   public JsonNode telegram(Object body) {
     return http.post().uri("/webhooks/telegram").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
   }
+  public JsonNode signIn(Object body) {
+    return http.post().uri("/api/session/login").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode account() {
+    return http.get().uri("/api/session").retrieve().body(JsonNode.class);
+  }
+  public JsonNode signOut() {
+    return http.post().uri("/api/session/logout").retrieve().body(JsonNode.class);
+  }
+  public JsonNode contacts() {
+    return http.get().uri("/api/contacts").retrieve().body(JsonNode.class);
+  }
+  public JsonNode inviteContact(Object body) {
+    return http.post().uri("/api/contacts").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode acceptContact(String id) {
+    return http.post().uri("/api/contacts/{id}/accept", id).retrieve().body(JsonNode.class);
+  }
+  public JsonNode revokeContact(String id) {
+    return http.post().uri("/api/contacts/{id}/revoke", id).retrieve().body(JsonNode.class);
+  }
+  public JsonNode familyAlerts() {
+    return http.get().uri("/api/alerts/family").retrieve().body(JsonNode.class);
+  }
+  public JsonNode requestFamilyAlert(Object body) {
+    return http.post().uri("/api/alerts/family").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode acknowledge(String id) {
+    return http.post().uri("/api/alerts/{id}/ack", id).retrieve().body(JsonNode.class);
+  }
+  public JsonNode checkPayment(Object body) {
+    return http.post().uri("/api/risk/check-payment").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
 }

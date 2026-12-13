@@ -9,7 +9,7 @@ From the repository root, start Docker Engine with Compose v2+ and run:
 docker compose -f infra/compose/docker-compose.yml up --build -d --wait
 ```
 
-Open http://localhost:3000 and choose a demo. The initial image build needs internet access. The default text analyser works offline after the build.
+Open http://localhost:3000, sign in with the local account **citizen** and password **citizen-demo**, then choose a demo. The initial image build needs internet access. The default text analyser works offline after the build.
 
 For host prerequisites and exact commands to run the Python, Java and browser tests, see [Development and verification](#development-and-verification).
 
@@ -17,7 +17,7 @@ For host prerequisites and exact commands to run the Python, Java and browser te
 
 **Phase 1 is implementation-complete.** Conversation Shield supports synthetic uploads, message-by-message scoring, English and Tamil explanations, and Telegram intake. The offline evaluation matched all 232 expected message stages. Full-stack startup after the AI path fix, browser tests and live integrations still await confirmation.
 
-- **Phase 2 · Intervention:** Trusted Circle alerts, a family dashboard and a mock UPI payment pause.
+- **Phase 2 · Intervention is implemented in the working tree.** Citizen sign-in, owned conversations, Trusted Circle consent, a family inbox with acknowledgement, and mock UPI Pay Pause are available. Optional adapters deliver alerts via Telegram, FCM and Twilio voice. Full-stack and on-device verification are pending. [Phase 2 guide and test record](docs/phases/02-intervention.md)
 - **Phase 3 · Mobile:** Consumer apps and permission-based Android scam detection.
 - **Phase 4 · Intelligence and recovery:** Consented ScamBait, a fraud graph and recovery documents.
 - **Phase 5 · Productisation:** Announced call bridge, privacy controls and platform readiness.
@@ -34,14 +34,23 @@ New contributors can start with the [Phase 1 walkthrough and file map](docs/phas
 
 | Path | Entry point or contents |
 | --- | --- |
-| `apps/core` | Spring Boot entry point `satark.App`, Flyway migrations, S3 storage, scoring, SSE, Telegram webhook |
+| `apps/core` | Spring Boot entry point `satark.App`, Flyway migrations, S3 storage, scoring, SSE, Telegram webhook, sessions, consent, family delivery and mock payment decisions |
 | `apps/ai` | FastAPI entry point `shield.service:app`, provider adapters, normalisers, Alembic, retrieval |
-| `apps/web` | Next.js App Router entry point `app/page.tsx`, same-origin proxy, Playwright suite |
+| `apps/web` | Next.js App Router entry point `app/page.tsx`, family dashboard at /family, payment simulation at /mock-upi, same-origin proxy, Playwright suite |
 | `packages/contracts` | Public and internal OpenAPI JSON, generator and eight generated client modules |
 | `packages/taxonomy` | Versioned stages and tactics |
 | `eval` | Independently stored expected stages, synthetic transcripts, cached demo responses and media build scripts |
 | `infra/compose` | Compose stack and initial database role setup |
 | `docs` | [Engineering decisions](docs/DECISIONS.md) and [phase checkpoint](docs/PHASES.md) |
+
+## Try Phase 2 locally
+
+1. Sign in as **citizen** using **citizen-demo** and invite **family** under **Trusted Circle**.
+2. Open a private browser window. Sign in as **family** using **family-demo**, then accept the invitation.
+3. In the citizen window analyse **Digital arrest**. At 90/100 the warning explains why a payment request after secrecy is risky. Refresh the family dashboard to see and acknowledge its alert.
+4. In the citizen window choose **Check a mock UPI payment**, select the new recipient and check the payment. The screen offers a spoken warning, payee-ID check and ten-minute cooling-off period. Reloading preserves the deadline. All payments are simulated.
+
+The two-window exercise uses the built-in inbox and needs no provider credentials. The phase guide includes second-phone setup, per-recipient provider settings, audit tables and expected results. [Phase 2 walkthrough](docs/phases/02-intervention.md)
 
 ## Try an import
 
@@ -53,9 +62,9 @@ Text and screenshot demos run without API keys after the initial build. The defa
 
 ## Configure optional integrations
 
-Copy `.env.example` to `.env`. Set `LLM_PROVIDER` to `gemini` or `openai`, plus `LLM_MODEL` and `LLM_API_KEY`, to analyse new synthetic chats through your provider. The model must support images and JSON Schema output. The three exact demo transcripts use the bundled cache in either mode. Run Compose from this directory so it loads the environment file.
+Copy `.env.example` to `.env`. Set `LLM_PROVIDER` to `gemini` or `openai`, plus `LLM_MODEL` and `LLM_API_KEY`, to analyse new synthetic chats through your provider. The model must support images and JSON Schema output. The three exact demo transcripts use the bundled cache in either mode. Pass `--env-file .env` to Docker Compose when using those overrides.
 
-Telegram requires `TELEGRAM_BOT_TOKEN`, a separate `TELEGRAM_WEBHOOK_SECRET` and a reachable HTTPS `PUBLIC_WEB_URL`. Register that origin plus `/webhooks/telegram` with Telegram's `setWebhook` and pass the same `secret_token`. Forward synthetic text or send the reviewed screenshot **as a file**. Telegram normally recompresses photos. Conversation links in this local demo are accessible to whoever can reach the web service and knows the conversation ID. The default Compose port binds to loopback. Use a private synthetic demo environment for a remote webhook.
+Telegram requires `TELEGRAM_BOT_TOKEN`, a separate `TELEGRAM_WEBHOOK_SECRET` and a reachable HTTPS `PUBLIC_WEB_URL`. Register that origin plus `/webhooks/telegram` with Telegram's `setWebhook` and pass the same `secret_token`. Forward synthetic text or send the reviewed screenshot **as a file**. Telegram normally recompresses photos. Web conversation URLs require the owning citizen session. Unpaired Telegram intake replies in its original chat. The default Compose port binds to loopback. Use a private synthetic demo environment for a remote webhook.
 
 Database and object-store volumes retain imports across restarts. `docker compose -f infra/compose/docker-compose.yml down` stops the stack. The development roles and sample passwords can be overridden before the volumes are first created with `POSTGRES_PASSWORD`, `CORE_PASSWORD`, `AI_PASSWORD`, `S3_ACCESS_KEY` and `S3_SECRET_KEY`. The configurable `DATABASE_URL` belongs to the AI service and uses the SQLAlchemy PostgreSQL psycopg URL format.
 
@@ -75,11 +84,12 @@ mvn -f apps/core/pom.xml verify
 
 npm --prefix apps/web install
 npm --prefix apps/web run lint
+npm --prefix apps/web run test:proxy
 docker compose -f infra/compose/docker-compose.yml up --build --wait
 (cd apps/web && npx playwright install chromium && npm test)
 ```
 
-Maven resolves dependencies, checks Java source and runs the scorer and PostgreSQL Testcontainers tests. Playwright exercises all demo timelines, Tamil rendering, reconnect/reload and local OCR against the actual services. To run just the Java unit suite without Docker, use `mvn -f apps/core/pom.xml -Dtest=ScorerTest,IntakeTest,DemoScoreTest test`.
+Maven resolves dependencies, checks Java source and runs the scorer and PostgreSQL Testcontainers tests. Playwright exercises all demo timelines, Tamil rendering, reconnect/reload and local OCR against the actual services. To run just the Java unit suite without Docker, use `mvn -f apps/core/pom.xml -Dtest=ScorerTest,InterventionPolicyTest,IntakeTest,DemoScoreTest test`.
 
 After editing either contract, run `python3 packages/contracts/generate.py` before changing consumers. Java clients take a Spring RestClient, Python clients take an httpx.Client, TypeScript uses same-origin Fetch and EventSource, and Dart uses package:http. For a server-side Telegram client supply its secret header on the injected HTTP transport.
 
