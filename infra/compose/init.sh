@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 -U postgres -d satark -v cp="$CORE_PASSWORD" -v ap="$AI_PASSWORD" <<'SQL'
+CREATE EXTENSION vector;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+CREATE ROLE core_app LOGIN PASSWORD :'cp';
+CREATE ROLE ai_app LOGIN PASSWORD :'ap';
+CREATE SCHEMA core AUTHORIZATION core_app;
+CREATE SCHEMA ai AUTHORIZATION ai_app;
+SQL

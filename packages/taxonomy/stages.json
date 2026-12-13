@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "values": [
+    "contact",
+    "authority",
+    "fear_or_reward",
+    "isolation",
+    "payment_ask"
+  ]
+}

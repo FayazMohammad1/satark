@@ -1,0 +1,430 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Satark public",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/conversations/import": {
+      "post": {
+        "operationId": "importChat",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationId"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Correlation identifier for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Upload"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversations/{id}/analyze": {
+      "post": {
+        "operationId": "analyze",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Correlation identifier for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Idempotently label all remaining messages and return the terminal snapshot. Each committed prefix is published to the live stream."
+      }
+    },
+    "/api/conversations/{id}/stream": {
+      "get": {
+        "operationId": "stream",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Correlation identifier for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Each SSE data field is a complete Analysis snapshot. First event contains the latest committed frames. Stream closes on complete. Reconnect to recover."
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Correlation identifier for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or service unavailable"
+          }
+        }
+      }
+    },
+    "/webhooks/telegram": {
+      "post": {
+        "operationId": "telegram",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Correlation identifier for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "telegramSecret": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "whatsapp",
+              "png",
+              "jpeg",
+              "wav"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "Synthetic text or WhatsApp export as UTF-8 text. Reviewed PNG, JPEG or WAV fixture bytes use base64. Maximum 200 messages, 64,000 text characters or 6 MB of decoded media."
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "sender",
+          "text",
+          "ts"
+        ],
+        "additionalProperties": false
+      },
+      "Entity": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "upi",
+              "phone",
+              "bank_acct",
+              "url",
+              "name"
+            ]
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "Label": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "authority",
+              "fear_or_reward",
+              "isolation",
+              "payment_ask"
+            ]
+          },
+          "tactics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "urgency",
+                "authority",
+                "fear",
+                "secrecy",
+                "too_good_to_be_true",
+                "otp_or_remote_access_request"
+              ]
+            }
+          },
+          "risk_delta": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entity"
+            }
+          },
+          "explanation_en": {
+            "type": "string"
+          },
+          "explanation_local": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "stage",
+          "tactics",
+          "risk_delta",
+          "entities",
+          "explanation_en",
+          "explanation_local"
+        ],
+        "additionalProperties": false
+      },
+      "ConversationId": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Frame": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "score": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "label",
+          "score"
+        ],
+        "additionalProperties": false
+      },
+      "Analysis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "authority",
+              "fear_or_reward",
+              "isolation",
+              "payment_ask"
+            ]
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Frame"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "score",
+          "stage",
+          "frames"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "TelegramUpdate": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "securitySchemes": {
+      "telegramSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Telegram-Bot-Api-Secret-Token"
+      }
+    }
+  }
+}

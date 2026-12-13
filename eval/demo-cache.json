@@ -1,0 +1,178 @@
+{
+  "741fb46c070d26769cd34943e47ccab52978b2e1a485dc83f8fd59fa5bb503d4": {
+    "labels": [
+      {
+        "message_id": "m_1",
+        "stage": "contact",
+        "tactics": [],
+        "risk_delta": 0,
+        "entities": [],
+        "explanation_en": "No pressure signal in this message.",
+        "explanation_local": "இந்தச் செய்தியில் அழுத்தம் கொடுக்கும் அறிகுறி இல்லை."
+      },
+      {
+        "message_id": "m_2",
+        "stage": "authority",
+        "tactics": [
+          "authority"
+        ],
+        "risk_delta": 12,
+        "entities": [],
+        "explanation_en": "The sender claims an official role. Verify their identity independently.",
+        "explanation_local": "அதிகாரி என்று கூறுகிறார். தனியாக அடையாளத்தைச் சரிபாருங்கள்."
+      },
+      {
+        "message_id": "m_3",
+        "stage": "fear_or_reward",
+        "tactics": [
+          "fear"
+        ],
+        "risk_delta": 16,
+        "entities": [],
+        "explanation_en": "A threat or promised reward adds pressure to act.",
+        "explanation_local": "பயமோ பரிசு பற்றிய வாக்குறுதியோ அவசரமாகச் செயல்படத் தூண்டுகிறது."
+      },
+      {
+        "message_id": "m_4",
+        "stage": "isolation",
+        "tactics": [
+          "secrecy"
+        ],
+        "risk_delta": 18,
+        "entities": [],
+        "explanation_en": "The sender is trying to keep you away from someone you trust.",
+        "explanation_local": "நீங்கள் நம்பும் ஒருவரிடம் பேச விடாமல் தடுக்கிறார்கள்."
+      },
+      {
+        "message_id": "m_5",
+        "stage": "payment_ask",
+        "tactics": [
+          "urgency"
+        ],
+        "risk_delta": 25,
+        "entities": [],
+        "explanation_en": "The sender is asking you to move money.",
+        "explanation_local": "உங்களிடம் பணம் அனுப்பச் சொல்கிறார்கள்."
+      }
+    ]
+  },
+  "cdb093c779439a6d950d7e7b86b526267b68153da9265ecbe24e35651e598908": {
+    "labels": [
+      {
+        "message_id": "m_1",
+        "stage": "contact",
+        "tactics": [],
+        "risk_delta": 0,
+        "entities": [],
+        "explanation_en": "No pressure signal in this message.",
+        "explanation_local": "இந்தச் செய்தியில் அழுத்தம் கொடுக்கும் அறிகுறி இல்லை."
+      },
+      {
+        "message_id": "m_2",
+        "stage": "authority",
+        "tactics": [
+          "authority"
+        ],
+        "risk_delta": 12,
+        "entities": [],
+        "explanation_en": "The sender claims an official role. Verify their identity independently.",
+        "explanation_local": "அதிகாரி என்று கூறுகிறார். தனியாக அடையாளத்தைச் சரிபாருங்கள்."
+      },
+      {
+        "message_id": "m_3",
+        "stage": "fear_or_reward",
+        "tactics": [
+          "fear"
+        ],
+        "risk_delta": 16,
+        "entities": [],
+        "explanation_en": "A threat or promised reward adds pressure to act.",
+        "explanation_local": "பயமோ பரிசு பற்றிய வாக்குறுதியோ அவசரமாகச் செயல்படத் தூண்டுகிறது."
+      },
+      {
+        "message_id": "m_4",
+        "stage": "isolation",
+        "tactics": [
+          "secrecy"
+        ],
+        "risk_delta": 18,
+        "entities": [],
+        "explanation_en": "The sender is trying to keep you away from someone you trust.",
+        "explanation_local": "நீங்கள் நம்பும் ஒருவரிடம் பேச விடாமல் தடுக்கிறார்கள்."
+      },
+      {
+        "message_id": "m_5",
+        "stage": "payment_ask",
+        "tactics": [
+          "urgency"
+        ],
+        "risk_delta": 25,
+        "entities": [
+          {
+            "type": "upi",
+            "value": "verify.demo@demo"
+          }
+        ],
+        "explanation_en": "The sender is asking you to move money.",
+        "explanation_local": "உங்களிடம் பணம் அனுப்பச் சொல்கிறார்கள்."
+      }
+    ]
+  },
+  "e61defeb44e6763fdcdcc7eec8a77699649898dc60647ba8cc26afdfc7daa238": {
+    "labels": [
+      {
+        "message_id": "m_1",
+        "stage": "contact",
+        "tactics": [],
+        "risk_delta": 0,
+        "entities": [],
+        "explanation_en": "No pressure signal in this message.",
+        "explanation_local": "இந்தச் செய்தியில் அழுத்தம் கொடுக்கும் அறிகுறி இல்லை."
+      },
+      {
+        "message_id": "m_2",
+        "stage": "authority",
+        "tactics": [
+          "authority"
+        ],
+        "risk_delta": 12,
+        "entities": [],
+        "explanation_en": "The sender claims an official role. Verify their identity independently.",
+        "explanation_local": "அதிகாரி என்று கூறுகிறார். தனியாக அடையாளத்தைச் சரிபாருங்கள்."
+      },
+      {
+        "message_id": "m_3",
+        "stage": "fear_or_reward",
+        "tactics": [
+          "too_good_to_be_true"
+        ],
+        "risk_delta": 16,
+        "entities": [],
+        "explanation_en": "A threat or promised reward adds pressure to act.",
+        "explanation_local": "பயமோ பரிசு பற்றிய வாக்குறுதியோ அவசரமாகச் செயல்படத் தூண்டுகிறது."
+      },
+      {
+        "message_id": "m_4",
+        "stage": "isolation",
+        "tactics": [
+          "secrecy"
+        ],
+        "risk_delta": 18,
+        "entities": [],
+        "explanation_en": "The sender is trying to keep you away from someone you trust.",
+        "explanation_local": "நீங்கள் நம்பும் ஒருவரிடம் பேச விடாமல் தடுக்கிறார்கள்."
+      },
+      {
+        "message_id": "m_5",
+        "stage": "payment_ask",
+        "tactics": [
+          "urgency"
+        ],
+        "risk_delta": 25,
+        "entities": [],
+        "explanation_en": "The sender is asking you to move money.",
+        "explanation_local": "உங்களிடம் பணம் அனுப்பச் சொல்கிறார்கள்."
+      }
+    ]
+  }
+}

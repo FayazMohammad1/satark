@@ -1,0 +1,118 @@
+# Satark engineering handoff
+
+**Current checkpoint:** Phase 1 implementation is complete. The offline demo met its accuracy target. Full-stack health after the last AI startup fix still needs confirmation. Phase 2 is the next implementation phase and awaits the owner’s explicit “start Phase 2”.
+
+**First session back:** Read the [repository instructions](AGENTS.md), run the baseline below, then open [the public contract](packages/contracts/public.json) for the first Phase 2 change. The [Phase 1 file map](docs/phases/01-conversation-shield.md#file-by-file-reading-map) explains every implementation file. The [decision log](docs/DECISIONS.md) records versions and trade-offs.
+
+## Phase 1 — completed implementation
+
+### Trace one conversation
+
+1. **Import.** Next.js offers three demo chats, paste and file intake. Its generated TypeScript client sends a JSON upload through the same-origin web proxy to Spring Boot. Core validates the size and kind, preserves recognised export timestamps and scrubs digits from message bodies. Binary intake requires an approved synthetic fixture hash.
+2. **Normalise and persist.** Core calls FastAPI using the generated Java internal client. AI parses text/WhatsApp TXT, reads screenshots with configured vision or Tesseract, and transcribes approved WAV files with Whisper. Core puts the scrubbed text or approved bytes in S3-compatible storage, then saves ordered messages and a conversation ID in PostgreSQL. If the database insert fails, core attempts to remove the object.
+3. **Label.** AI first checks a fingerprint against the three cached demos. On a miss it retrieves three reference scripts using pgvector cosine distance on 128-dimensional hashed word vectors. Gemini or OpenAI can use these examples for structured output. The default offline mode uses phrase rules. Each label contains a message ID, stage, tactics, bounded risk delta, entities and explanations in English and Tamil.
+4. **Decide.** Core validates label count and order and computes a score for every prefix. Deltas are 0–30. Authority followed by isolation earns 7 bonus points, and a subsequent payment request earns 12 more. Each bonus applies once. The total caps at 100. Warnings and family delivery belong to Phase 2.
+5. **Publish.** Core commits each turn before publishing a snapshot through an in-process event publisher. SSE (server-sent events) delivers the score and frames to the browser. A reconnect receives the latest persisted snapshot. A completed analysis can be reopened by ID. Telegram uses the same import and analysis flow and replies to the originating chat with a verdict and link.
+
+### Implementation inventory
+
+Paths and symbols below are the places to debug or extend. The linked file map also covers individual generated clients, build files and tests.
+
+| Area | Files created or updated in Phase 1 | Responsibility |
+| --- | --- | --- |
+| Foundation | `README.md`, `AGENTS.md`, `.env.example`, `.gitignore`, `.dockerignore`, `.github/workflows/ci.yml`, `infra/compose/{docker-compose.yml,init.sh}`, and one Dockerfile per app | Local startup, contributor rules, first-volume bootstrap, image builds, health checks and CI. `docs/PHASES.md`, `docs/phases/` and `docs/DECISIONS.md` hold the phase histories and dependency choices. |
+| Contracts and vocabulary | `packages/contracts/{public.json,internal.json,generate.py}`, eight modules under `generated/` within that directory, `packages/taxonomy/{stages,tactics}.json` | OpenAPI first, then regenerate Java, Python, TypeScript and Dart clients. Five stages progress through contact, authority, fear/reward, isolation and payment request. |
+| Java application | `apps/core/src/main/java/satark/`: `App.java`, `ConversationApi.java`, `Conversations.java`, `Intake.java`, `Storage.java`, `Scorer.java`, `EventPublisher.java`, `RequestFilter.java`, `Telegram.java`, `GraphRepository.java` | `Conversations.create` handles import, `analyze` commits frames and `snapshot` reconstructs state. `Scorer.scores` is pure Java. Storage uses a BlobStore interface. The filter applies Bucket4j limits and request IDs. The internal graph lookup reads entity co-occurrences from saved labels. |
+| Python application | `apps/ai/shield/`: `service.py`, `models.py`, `normalize.py`, `retrieval.py`, `providers.py`, `offline.py`, `logs.py`, `__init__.py` | `normalize` and `parse` produce ordered messages. `retrieve` selects examples. `classify` is the offline baseline. `validate_labels` checks provider output. CacheStore, LlmProvider and SpeechToText isolate integrations. |
+| Browser | `apps/web/app/page.tsx`, `layout.tsx` and `style.css` under `app/`, `components/button.tsx`, `proxy.ts`, `app/proxy.ts`, API/health/webhook route handlers | Upload, risk meter, ordered timeline, Tamil selector and reconnect. The root proxy handles landing-page request IDs. The app proxy forwards allowed HTTP requests and SSE to core. |
+| Data and build configuration | Core `pom.xml`, `checkstyle.xml`, `src/main/resources/`; AI `requirements.txt`, `alembic.ini`, `migrations/`, `logging.json`; web `package.json`, TypeScript, PostCSS and Playwright configs | Java 25 image with Java 21 source, Spring Boot 4.2.0, Python 3.12 image with FastAPI, Node 26 with Next.js 16.5.1. Core uses JDBC transactions for this flow. |
+| Fixtures and checks | `eval/{chats.json,demo-cache.json,run_eval.py,cache_demos.py,media/build.sh}`; `apps/ai/tests/`, `apps/core/src/test/java/satark/`, `apps/web/tests/shield.spec.ts` | Synthetic corpus, cached baseline labels, fresh evaluation, candidate cache generation, reproducible PNG/WAV fixtures, unit/integration/browser tests. |
+
+### API and storage contracts
+
+| Caller → owner | Current operations |
+| --- | --- |
+| Web → core | `POST /api/conversations/import` takes `kind` and `content` and returns an ID. `POST /api/conversations/{id}/analyze` returns status, score, stage and frames. `GET /api/conversations/{id}/stream` emits complete snapshots and closes on completion. `GET /api/health` checks core. |
+| Telegram → web → core | `POST /webhooks/telegram` checks the Telegram secret header and update receipt before processing. |
+| Core → AI | `POST /internal/normalize` returns messages. `POST /internal/label` returns one ordered label per message. `GET /internal/health` checks AI. Web also serves its own `GET /health`. |
+
+One Postgres 19 instance has two separately owned schemas. Core’s **Flyway V1** creates `core.conversations` (UUID, channel, blob key, score, stage, status), `core.messages` (conversation ID + ordinal primary key, unique per-conversation message ID, text, timestamp, label and score), and `core.telegram_updates` (update ID, conversation ID and reply flag). V1 accepts only upload and Telegram channels and has no conversation owner column. AI’s **Alembic 001** creates `ai.scam_patterns` and seeds five scripts and embeddings. MinIO stores bytes at `imports/<conversation-id>`. Each service writes only to its own schema. [Core migration](apps/core/src/main/resources/db/migration/V1__conversation_shield.sql) · [AI migration](apps/ai/migrations/versions/001_patterns.py)
+
+### Operations, fixes and edge cases
+
+- Compose exposes only web on `127.0.0.1:3000`. Inside the network, web reaches `core:8080`, core reaches `ai:8000` and `minio:9000`, and both backends reach `db:5432`. Named volumes retain rows and objects across rebuilds. Initial role creation runs on a fresh database volume.
+- The three text demos and local screenshot OCR work without provider credentials after the image build. New cloud analyses require `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY`. Whisper requires its own key or the configured OpenAI key. Telegram requires a token, a separate webhook secret and a reachable HTTPS origin. Keep real values outside the repo. [Configuration reference](docs/phases/01-conversation-shield.md#configuration-and-third-parties)
+- Numeric redaction is deliberately broad. Unknown speaker names are treated as the counterparty. Re-encoding a reviewed screenshot changes its hash, so Telegram users should send the original as a document. Treat all input as synthetic demo data.
+- Current conversation URLs rely on reachability and knowledge of the ID. Phase 2 must add ownership checks to analysis, streams and family views. The immediate-peer IP limiter shares a quota behind the web proxy. Locks and event subscriptions are local to one core process. A crash after Telegram accepts a reply but before its receipt commits can duplicate it.
+- Three startup/build fixes matter on a fresh machine: Compose uses the Dappros mirror of the pinned MinIO release; core declares OkHttp JVM 5.5.1 and uses MinIO’s `data(byte[], int)` builder; AI uses `SATARK_DATA=/data` before evaluating the source-tree fallback. The AI Dockerfile now imports the app at build time to catch the shallow `/srv/shield` path regression.
+
+### Verification to carry forward
+
+| Evidence | Recorded result |
+| --- | --- |
+| Offline evaluation, bypassing the cache | 36 synthetic scam chats and 20 normal chats. 232/232 stages matched, including 5/5 in each named demo. All 20 normal chats stayed at zero. Each cached demo’s Java score sequence was 0 → 12 → 28 → 53 → 90. Production and paid-provider accuracy are unmeasured. |
+| Local tests | 11 Python tests passed, including mocked providers. Ten Java scorer, intake and demo tests passed with locally available JUnit libraries. Generated-client drift, Compose configuration and local application TypeScript checks passed. |
+| Developer’s Docker run | All three application images built, MinIO started and Postgres became healthy. AI exited during import. The subsequent path fix passed a local reproduction and health-handler check. Core packaging skipped tests. |
+| Still open | Confirm post-fix Compose health, full Maven verify (including Testcontainers and Telegram tests), five Playwright cases, hosted CI, and real Telegram/cloud/Whisper calls. Record the environment and observed result for each. |
+
+Baseline commands from the project root, with Docker running and host dependencies installed per the [README](README.md#development-and-verification):
+
+```sh
+docker compose -f infra/compose/docker-compose.yml up --build -d --wait
+docker compose -f infra/compose/docker-compose.yml ps --all
+curl -fsS http://localhost:3000/api/health
+python3 packages/contracts/generate.py --check
+python3 -m pytest -q apps/ai
+python3 eval/run_eval.py
+mvn -f apps/core/pom.xml verify
+(cd apps/web && npm install && npx playwright install chromium && npm test)
+```
+
+If startup fails, inspect `docker compose -f infra/compose/docker-compose.yml logs --tail 100 ai core web` and preserve the named volumes. Choose **Digital arrest** in the web demo to check the score sequence and Tamil explanations.
+
+## Phase 2 — intervention, in implementation order
+
+Paths below refer to existing entry points unless marked **new**. This checklist is the starting plan once Phase 2 is authorised. Keep the scoring decision deterministic in core.
+
+- [ ] **1. Specify the contract.** Edit [packages/contracts/public.json](packages/contracts/public.json) first. Define JWT sign-in, who can read a conversation or family alert, contact consent/revocation, alert context and acknowledgement. Add the planned `POST /api/alerts/family` and `POST /api/risk/check-payment`; specify `allow`/`pause`, reason and cooling-off state. Run `python3 packages/contracts/generate.py`, then `--check`. AI already supplies the Phase 2 labels.
+- [ ] **2. Add identity and persistence.** Start at [apps/core/pom.xml](apps/core/pom.xml) and [application.properties](apps/core/src/main/resources/application.properties) for Spring Security/JWT. Add **new** `apps/core/src/main/resources/db/migration/V2__intervention.sql` (suggested name) beside V1 for users, conversation ownership, trusted contacts, alert delivery/acknowledgement and audit events. Seed synthetic citizen/family users. Define how existing ownerless demo rows are assigned or isolated before enforcing ownership. Verify the V1 → V2 upgrade on a populated database.
+- [ ] **3. Enforce consent and authorisation.** Extend core’s public controllers beside [ConversationApi.java](apps/core/src/main/java/satark/ConversationApi.java). Restrict existing import/analyse/stream operations to authorised users; check family membership and active consent before sharing context. Support up to three trusted contacts, record every consent change and enforce revocation. Confirm unresolved consent or payment semantics with the owner.
+- [ ] **4. Evaluate interventions.** Start at [Scorer.java](apps/core/src/main/java/satark/Scorer.java), [risk.properties](apps/core/src/main/resources/risk.properties) and the per-frame commit in [Conversations.java](apps/core/src/main/java/satark/Conversations.java). Configure warning **above 60**, family alert and armed Pay Pause **above 75**. A payment ask following isolation always triggers both interventions even at a lower score. Implement the override independently of the existing authority-dependent bonus. Persist action decisions and deduplicate retries before dispatch.
+- [ ] **5. Deliver contextual alerts.** Inspect `Notifier` and `TelegramGateway` in [Telegram.java](apps/core/src/main/java/satark/Telegram.java). Today they reply to a Telegram chat. Add a family-delivery interface and adapters for FCM push, Telegram and automated voice via Twilio or Exotel. Resolve recipients from consented contacts, build a summary from actual conversation evidence, audit each alert and track delivery failures. Wire credentials via [.env.example](.env.example) and [Compose](infra/compose/docker-compose.yml). Use test doubles before a consented second-device run.
+- [ ] **6. Build the two web flows.** Extend the route allowlist in [the API route](apps/web/app/api/%5B...path%5D/route.ts) and auth forwarding in [the server proxy](apps/web/app/proxy.ts). Account for browser EventSource authentication on reload. Reuse the generated public client and [conversation UI](apps/web/app/page.tsx). Suggested **new** routes: `apps/web/app/family/page.tsx` and `apps/web/app/mock-upi/page.tsx`. Show the family context and acknowledgement. For a risky new synthetic UPI payee, show the reason, a ten-minute cooling-off option, call-contact and check-ID controls, and a browser-spoken warning. Keep payment interactions simulated.
+- [ ] **7. Prove the checkpoint.** Add JUnit cases for 60/61, 75/76, isolation → payment without prior authority, repeat analysis, duplicate delivery, cross-user access and revoked consent. Extend [shield.spec.ts](apps/web/tests/shield.spec.ts) or add sibling Playwright tests for both dashboards. On a second phone, measure alert arrival after the scripted score crosses 75 and verify the mock app pauses with speech. Record actual channel, elapsed time and test results. Single-EC2 Compose deployment is optional. Defer real UPI, SMS and WhatsApp alerts. [Phase 2 guide](docs/phases/02-intervention.md)
+
+## Phase 3 — mobile and Android automatic mode
+
+- [ ] Add device pairing and signal ingestion to the public spec, regenerate clients, extend core tables/channel constraints and associate signals with an authorised device and conversation.
+- [ ] Create `apps/mobile/` with Flutter/Riverpod, uploads, consent controls, alert and debug screens. Request call screening, notification access, app usage and spoken alerts separately. Keep upload mode available when access is declined.
+- [ ] Build Kotlin call screening, notification listener, usage detection, foreground work, on-device scoring, HTTP delivery, TTS and vibration. Use MethodChannel for configuration and EventChannel for UI updates. Exercise detection with Flutter closed.
+- [ ] Score unknown callers, prior reports where available, long calls, WhatsApp call transitions, available screen-sharing signals and opening a payment app. Preserve OTP exclusion. Use permitted signals only. Place warnings before or alongside the UPI app; exclude live call audio and banking overlays.
+- [ ] Deliver a sideloaded APK and iOS upload/push support. Add widget and native tests; reproduce the consented WhatsApp-call → messages → UPI-app flow on a real phone and record speech and family delivery. [Phase 3 guide](docs/phases/03-mobile.md)
+
+## Phase 4 — ScamBait, intelligence graph and recovery
+
+- [ ] Extend public and internal specs for bait start/step, graph lookup and recovery build. Add consent, bait-session, entity/link and recovery-case migrations in the owning schema. This phase can proceed independently of mobile.
+- [ ] Implement LangGraph consent, engage, stall, extract, guardrail and exit nodes. Analyse each incoming synthetic reply. Filter sensitive strings, addresses and threats; prevent real-data disclosure, OTP exchange or money movement. Use a second model as the simulated scammer.
+- [ ] Extend the Postgres GraphRepository and build the authorised police/bank dashboard with search, clusters and a force graph. Seed synthetic co-occurrences and test graph queries.
+- [ ] Build the timeline, evidence bundle, prefilled complaint, bank dispute letter and 1930 script. Render PDFs with WeasyPrint, store artifacts through S3 and return scoped, expiring links.
+- [ ] Exercise denied consent and blocked responses, verify the recovery documents, then run the three-minute demo through two new synthetic mule IDs linked to six prior reports. [Phase 4 guide](docs/phases/04-intelligence-recovery.md)
+
+## Phase 5 — productisation
+
+- [ ] Design and test a user-merged call bridge with an audible announcement and explicit consent before transcription. Record consent and review telephony, retention and legal requirements.
+- [ ] Prepare Play permissions declarations, privacy policy, in-app disclosures, deletion flows and retention jobs across database and objects. Verify deletion with synthetic records.
+- [ ] Implement registered SMS channels and templates, including applicable DLT setup. Add iOS Message Filter and Live Caller ID Lookup extensions and evaluate additional languages.
+- [ ] Define a bank/UPI risk-API pilot and police feed export. Complete privacy, security and legal reviews for bridge and bait use, and record actual provider/platform approvals. [Phase 5 guide](docs/phases/05-productisation.md)
+
+## Phase 6 — platform engineering and scale
+
+- [ ] Record single-instance baselines. Replace adapters one at a time, documenting latency, correctness, cost and rollback after each change.
+- [ ] **Redis:** distributed rate limits, reputation and LLM caches, temporary bait/cooldown state, alert deduplication and SSE fan-out. Test limits and reconnect across instances.
+- [ ] **Kafka:** Compose KRaft profile, transactional outbox and topics `signals.raw`, `messages.analyzed`, `entities.extracted`, `alerts.requested`, `audit.events`. Implement idempotent consumers, retries and dead letters; measure lag and replay after interruption.
+- [ ] **Neo4j:** sync a rebuildable read model from extracted entities. Keep PostgreSQL authoritative. Benchmark components, two-hop neighbours, shortest paths and communities behind GraphRepository.
+- [ ] **Observability:** propagate OpenTelemetry traces across mobile, web, core and AI; integrate Prometheus, Loki, Tempo and Grafana. Track score p95, alert delivery, LLM cost/latency, consumer lag and rate-limit rejections.
+- [ ] **On-device ML:** train on synthetic/labelled data, export to ONNX Runtime Mobile or LiteRT, integrate Kotlin prescreening and compare precision, recall, device latency and avoided server calls.
+- [ ] **AWS:** Terraform for ECS Fargate, RDS with pgvector, S3, ElastiCache, Secrets Manager and CloudWatch. Decide MSK versus single-instance Kafka from measured cost. Load-test with k6 and document recovery. [Phase 6 guide](docs/phases/06-platform.md)
+
+At each checkpoint update the owning phase guide, the [phase index](docs/PHASES.md) and this handoff with changed files, actual test results, remaining blockers and the next entry point.

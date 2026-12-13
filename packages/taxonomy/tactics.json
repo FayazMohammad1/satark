@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "values": [
+    "urgency",
+    "authority",
+    "fear",
+    "secrecy",
+    "too_good_to_be_true",
+    "otp_or_remote_access_request"
+  ]
+}

@@ -1,0 +1,60 @@
+name: satark
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg19
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-bootstrap}
+      POSTGRES_DB: satark
+      CORE_PASSWORD: ${CORE_PASSWORD:-local-core}
+      AI_PASSWORD: ${AI_PASSWORD:-local-ai}
+    volumes:
+      - db:/var/lib/postgresql
+      - ./init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "satark"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  minio:
+    image: dappros/minio:RELEASE.2025-09-07T16-13-09Z
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-satark-local}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-local-storage-password}
+    volumes: [objects:/data]
+  ai:
+    build: {context: ../.., dockerfile: apps/ai/Dockerfile}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://ai_app:${AI_PASSWORD:-local-ai}@db/satark}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      WHISPER_API_KEY: ${WHISPER_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    depends_on:
+      db: {condition: service_healthy}
+  core:
+    build: {context: ../.., dockerfile: apps/core/Dockerfile}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db/satark?currentSchema=core
+      SPRING_DATASOURCE_USERNAME: core_app
+      SPRING_DATASOURCE_PASSWORD: ${CORE_PASSWORD:-local-core}
+      AI_URL: http://ai:8000
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-satark-local}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-local-storage-password}
+      S3_BUCKET: ${S3_BUCKET:-satark}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_healthy}
+      minio: {condition: service_started}
+  web:
+    build: {context: ../.., dockerfile: apps/web/Dockerfile}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      core: {condition: service_healthy}
+volumes:
+  db:
+  objects:

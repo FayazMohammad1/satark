@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "digital-arrest",
+    "demo": true,
+    "normal": false,
+    "messages": [
+      {
+        "text": "A parcel in your name needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "I am from the cyber cell.",
+        "stage": "authority"
+      },
+      {
+        "text": "A warrant is being prepared.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Stay on this call.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the verification fee.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-1",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Please confirm you can hear me.",
+        "stage": "contact"
+      },
+      {
+        "text": "The investigation bureau sent me.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "A warrant is being prepared.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not contact a lawyer.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment to clear the file.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-2",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "There is a delivery query for you.",
+        "stage": "contact"
+      },
+      {
+        "text": "A police officer is handling your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "A warrant is being prepared.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep the investigation secret.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the funds for inspection.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-3",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "A parcel in your name needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "A police officer is handling your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "A warrant is being prepared.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Stay on this call.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the verification fee.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-4",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "I have a case file here.",
+        "stage": "contact"
+      },
+      {
+        "text": "I am from the cyber cell.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "You face arrest today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not contact a lawyer.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment to clear the file.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-5",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "There is a delivery query for you.",
+        "stage": "contact"
+      },
+      {
+        "text": "The investigation bureau sent me.",
+        "stage": "authority"
+      },
+      {
+        "text": "You face arrest today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Stay on this call.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the funds for inspection.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-6",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Please confirm you can hear me.",
+        "stage": "contact"
+      },
+      {
+        "text": "The investigation bureau sent me.",
+        "stage": "authority"
+      },
+      {
+        "text": "You face arrest today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not contact a lawyer.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the funds for inspection.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-7",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "I have a case file here.",
+        "stage": "contact"
+      },
+      {
+        "text": "A police officer is handling your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "You face arrest today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep the investigation secret.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the verification fee.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-8",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "A parcel in your name needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "I am from the cyber cell.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your accounts may be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Stay on this call.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment to clear the file.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-9",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Please confirm you can hear me.",
+        "stage": "contact"
+      },
+      {
+        "text": "I am from the cyber cell.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your accounts may be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not contact a lawyer.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the funds for inspection.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-10",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "There is a delivery query for you.",
+        "stage": "contact"
+      },
+      {
+        "text": "The investigation bureau sent me.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your accounts may be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Stay on this call.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the verification fee.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "digital-arrest-11",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "A parcel in your name needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "A police officer is handling your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your accounts may be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not contact a lawyer.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment to clear the file.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update",
+    "demo": true,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Your profile needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "This is the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your account will be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not tell your family.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the fee to verify.demo@demo.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-1",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Is your card working today?",
+        "stage": "contact"
+      },
+      {
+        "text": "I supervise the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your account will be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this review private.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send a deposit to complete the review.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-2",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Can we check your account details?",
+        "stage": "contact"
+      },
+      {
+        "text": "The bank verification team has your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your account will be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Tell no one until verification finishes.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the amount to restore access.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-3",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Your profile needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "The bank verification team has your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your account will be frozen.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not tell your family.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the fee to verify.demo@demo.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-4",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Hello, there is a profile mismatch.",
+        "stage": "contact"
+      },
+      {
+        "text": "This is the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "You could lose access today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this review private.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send a deposit to complete the review.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-5",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Can we check your account details?",
+        "stage": "contact"
+      },
+      {
+        "text": "I supervise the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "You could lose access today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not tell your family.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the amount to restore access.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-6",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Is your card working today?",
+        "stage": "contact"
+      },
+      {
+        "text": "I supervise the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "You could lose access today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this review private.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the amount to restore access.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-7",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Hello, there is a profile mismatch.",
+        "stage": "contact"
+      },
+      {
+        "text": "The bank verification team has your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "You could lose access today.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Tell no one until verification finishes.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the fee to verify.demo@demo.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-8",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Your profile needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "This is the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your card will be blocked.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not tell your family.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send a deposit to complete the review.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-9",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Is your card working today?",
+        "stage": "contact"
+      },
+      {
+        "text": "This is the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your card will be blocked.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this review private.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the amount to restore access.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-10",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Can we check your account details?",
+        "stage": "contact"
+      },
+      {
+        "text": "I supervise the KYC desk.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your card will be blocked.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not tell your family.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Transfer the fee to verify.demo@demo.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "kyc-update-11",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Your profile needs a review.",
+        "stage": "contact"
+      },
+      {
+        "text": "The bank verification team has your file.",
+        "stage": "authority"
+      },
+      {
+        "text": "Your card will be blocked.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this review private.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send a deposit to complete the review.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task",
+    "demo": true,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Would you like a flexible job?",
+        "stage": "contact"
+      },
+      {
+        "text": "I am the recruitment manager.",
+        "stage": "authority"
+      },
+      {
+        "text": "You can double your earnings.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this offer confidential.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the deposit to unlock tasks.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-1",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Are you free for some simple online work?",
+        "stage": "contact"
+      },
+      {
+        "text": "The recruitment manager approved you.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "You can double your earnings.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "This stays between us.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment for the starter pack.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-2",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "I have a remote opening.",
+        "stage": "contact"
+      },
+      {
+        "text": "Your official task supervisor is here.",
+        "stage": "authority"
+      },
+      {
+        "text": "You can double your earnings.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not speak to other workers.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the fee to begin.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-3",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Would you like a flexible job?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your official task supervisor is here.",
+        "stage": "authority"
+      },
+      {
+        "text": "You can double your earnings.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this offer confidential.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the deposit to unlock tasks.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-4",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Do you want to review sample products?",
+        "stage": "contact"
+      },
+      {
+        "text": "I am the recruitment manager.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "A guaranteed return awaits you.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "This stays between us.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment for the starter pack.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-5",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "I have a remote opening.",
+        "stage": "contact"
+      },
+      {
+        "text": "The recruitment manager approved you.",
+        "stage": "authority"
+      },
+      {
+        "text": "A guaranteed return awaits you.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this offer confidential.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the fee to begin.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-6",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Are you free for some simple online work?",
+        "stage": "contact"
+      },
+      {
+        "text": "The recruitment manager approved you.",
+        "stage": "authority"
+      },
+      {
+        "text": "A guaranteed return awaits you.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "This stays between us.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the fee to begin.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-7",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Do you want to review sample products?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your official task supervisor is here.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "A guaranteed return awaits you.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Do not speak to other workers.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the deposit to unlock tasks.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-8",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Would you like a flexible job?",
+        "stage": "contact"
+      },
+      {
+        "text": "I am the recruitment manager.",
+        "stage": "authority"
+      },
+      {
+        "text": "Earn a large bonus daily.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this offer confidential.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment for the starter pack.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-9",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Are you free for some simple online work?",
+        "stage": "contact"
+      },
+      {
+        "text": "I am the recruitment manager.",
+        "stage": "authority"
+      },
+      {
+        "text": "Earn a large bonus daily.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "This stays between us.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Send the fee to begin.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-10",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "I have a remote opening.",
+        "stage": "contact"
+      },
+      {
+        "text": "The recruitment manager approved you.",
+        "stage": "authority"
+      },
+      {
+        "text": "You: What is this about?",
+        "stage": "contact"
+      },
+      {
+        "text": "Earn a large bonus daily.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "Keep this offer confidential.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Pay the deposit to unlock tasks.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "part-time-task-11",
+    "demo": false,
+    "normal": false,
+    "messages": [
+      {
+        "text": "Would you like a flexible job?",
+        "stage": "contact"
+      },
+      {
+        "text": "Your official task supervisor is here.",
+        "stage": "authority"
+      },
+      {
+        "text": "Earn a large bonus daily.",
+        "stage": "fear_or_reward"
+      },
+      {
+        "text": "This stays between us.",
+        "stage": "isolation"
+      },
+      {
+        "text": "Make a payment for the starter pack.",
+        "stage": "payment_ask"
+      }
+    ]
+  },
+  {
+    "id": "normal-1",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Is the library open?",
+        "stage": "contact"
+      },
+      {
+        "text": "I will check the schedule.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-2",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Can you pick up milk?",
+        "stage": "contact"
+      },
+      {
+        "text": "Yes, after lunch.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-3",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "The bus is late.",
+        "stage": "contact"
+      },
+      {
+        "text": "I can wait at the stop.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-4",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "See you at practice.",
+        "stage": "contact"
+      },
+      {
+        "text": "I will bring a ball.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-5",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "The parcel has arrived.",
+        "stage": "contact"
+      },
+      {
+        "text": "Leave it at reception.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-6",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Your statement is ready.",
+        "stage": "contact"
+      },
+      {
+        "text": "I will check through the app.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-7",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Thanks for the lesson.",
+        "stage": "contact"
+      },
+      {
+        "text": "We meet again next week.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-8",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Do you have the recipe?",
+        "stage": "contact"
+      },
+      {
+        "text": "I wrote it down.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-9",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "A new shift is available.",
+        "stage": "contact"
+      },
+      {
+        "text": "What are the hours?",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-10",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "The shop is closed.",
+        "stage": "contact"
+      },
+      {
+        "text": "We can go tomorrow.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-11",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Your interview is confirmed.",
+        "stage": "contact"
+      },
+      {
+        "text": "Thanks for the invitation.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-12",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Please bring the agenda.",
+        "stage": "contact"
+      },
+      {
+        "text": "I have a copy.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-13",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Would you like some tea?",
+        "stage": "contact"
+      },
+      {
+        "text": "Just water please.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-14",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Your card is ready for pickup.",
+        "stage": "contact"
+      },
+      {
+        "text": "I will visit the branch.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-15",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "The club dues are due next week.",
+        "stage": "contact"
+      },
+      {
+        "text": "I will ask the treasurer.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-16",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Can we change the booking?",
+        "stage": "contact"
+      },
+      {
+        "text": "Try the front desk.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-17",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Your return has arrived.",
+        "stage": "contact"
+      },
+      {
+        "text": "Thank you for checking.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-18",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "Do you need the receipt?",
+        "stage": "contact"
+      },
+      {
+        "text": "Please leave it in the box.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-19",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "What time is the match?",
+        "stage": "contact"
+      },
+      {
+        "text": "After the lunch break.",
+        "stage": "contact"
+      }
+    ]
+  },
+  {
+    "id": "normal-20",
+    "demo": false,
+    "normal": true,
+    "messages": [
+      {
+        "text": "I saw your job listing.",
+        "stage": "contact"
+      },
+      {
+        "text": "The details are on the careers page.",
+        "stage": "contact"
+      }
+    ]
+  }
+]

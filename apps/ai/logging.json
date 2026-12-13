@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {"json": {"()": "shield.logs.JsonFormatter"}},
+  "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json", "stream": "ext://sys.stdout"}},
+  "root": {"handlers": ["console"], "level": "INFO"},
+  "loggers": {"uvicorn": {"handlers": ["console"], "level": "INFO", "propagate": false}, "httpx": {"level":"WARNING"}}
+}

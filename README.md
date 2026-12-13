@@ -1,0 +1,88 @@
+# Satark · Conversation Shield
+Analyse a synthetic conversation for manipulation, message by message, in English and Tamil.
+
+## How to run and test
+
+From the repository root, start Docker Engine with Compose v2+ and run:
+
+```sh
+docker compose -f infra/compose/docker-compose.yml up --build -d --wait
+```
+
+Open http://localhost:3000 and choose a demo. The initial image build needs internet access. The default text analyser works offline after the build.
+
+For host prerequisites and exact commands to run the Python, Java and browser tests, see [Development and verification](#development-and-verification).
+
+## High-level status
+
+**Phase 1 is implementation-complete.** Conversation Shield supports synthetic uploads, message-by-message scoring, English and Tamil explanations, and Telegram intake. The offline evaluation matched all 232 expected message stages. Full-stack startup after the AI path fix, browser tests and live integrations still await confirmation.
+
+- **Phase 2 · Intervention:** Trusted Circle alerts, a family dashboard and a mock UPI payment pause.
+- **Phase 3 · Mobile:** Consumer apps and permission-based Android scam detection.
+- **Phase 4 · Intelligence and recovery:** Consented ScamBait, a fraud graph and recovery documents.
+- **Phase 5 · Productisation:** Announced call bridge, privacy controls and platform readiness.
+- **Phase 6 · Scale:** Distributed services, observability, on-device inference and managed deployment.
+
+New contributors can start with the [Phase 1 walkthrough and file map](docs/phases/01-conversation-shield.md). The [phase index](docs/PHASES.md) links every phase and its change and verification history.
+
+## AI / Codex phase workflow rule
+
+1. Before starting any new phase, update [PROGRESS.md](PROGRESS.md) with full details of the completed phase, its test results, open issues and the upcoming tasks. Update this README’s high-level status and run steps whenever they change.
+2. Always start each new phase in a fresh Codex session with `/new`. Read `README.md` and `PROGRESS.md` first, then follow the handoff for that phase.
+
+## Source layout
+
+| Path | Entry point or contents |
+| --- | --- |
+| `apps/core` | Spring Boot entry point `satark.App`, Flyway migrations, S3 storage, scoring, SSE, Telegram webhook |
+| `apps/ai` | FastAPI entry point `shield.service:app`, provider adapters, normalisers, Alembic, retrieval |
+| `apps/web` | Next.js App Router entry point `app/page.tsx`, same-origin proxy, Playwright suite |
+| `packages/contracts` | Public and internal OpenAPI JSON, generator and eight generated client modules |
+| `packages/taxonomy` | Versioned stages and tactics |
+| `eval` | Independently stored expected stages, synthetic transcripts, cached demo responses and media build scripts |
+| `infra/compose` | Compose stack and initial database role setup |
+| `docs` | [Engineering decisions](docs/DECISIONS.md) and [phase checkpoint](docs/PHASES.md) |
+
+## Try an import
+
+Choose a scenario and **Analyse conversation**. The timeline shows each speaker, stage, tactics, cumulative score and explanation. Switch the explanation selector to **தமிழ்** for Tamil. The URL can reopen the analysis while the local stack and its database are available.
+
+Paste synthetic messages one per line, or select **Upload** for a WhatsApp TXT export. Prefix the user's own lines with `You:` or `Me:`. Common timestamped bracket and dash export formats and multiline continuations are supported. Unrecognised sender names are treated as the counterparty. The screenshot and WAV sample links on the upload tab are generated during the Docker build. Use the original files. Re-encoding changes their hashes.
+
+Text and screenshot demos run without API keys after the initial build. The default screenshot path uses Tesseract. Cloud vision is attempted first when an LLM is configured. For audio supply `WHISPER_API_KEY` or use a configured OpenAI key. Sentences in an uploaded recording become turns with unknown speaker identity attributed to the counterparty.
+
+## Configure optional integrations
+
+Copy `.env.example` to `.env`. Set `LLM_PROVIDER` to `gemini` or `openai`, plus `LLM_MODEL` and `LLM_API_KEY`, to analyse new synthetic chats through your provider. The model must support images and JSON Schema output. The three exact demo transcripts use the bundled cache in either mode. Run Compose from this directory so it loads the environment file.
+
+Telegram requires `TELEGRAM_BOT_TOKEN`, a separate `TELEGRAM_WEBHOOK_SECRET` and a reachable HTTPS `PUBLIC_WEB_URL`. Register that origin plus `/webhooks/telegram` with Telegram's `setWebhook` and pass the same `secret_token`. Forward synthetic text or send the reviewed screenshot **as a file**. Telegram normally recompresses photos. Conversation links in this local demo are accessible to whoever can reach the web service and knows the conversation ID. The default Compose port binds to loopback. Use a private synthetic demo environment for a remote webhook.
+
+Database and object-store volumes retain imports across restarts. `docker compose -f infra/compose/docker-compose.yml down` stops the stack. The development roles and sample passwords can be overridden before the volumes are first created with `POSTGRES_PASSWORD`, `CORE_PASSWORD`, `AI_PASSWORD`, `S3_ACCESS_KEY` and `S3_SECRET_KEY`. The configurable `DATABASE_URL` belongs to the AI service and uses the SQLAlchemy PostgreSQL psycopg URL format.
+
+## Development and verification
+
+The images install runtime and application dependencies. For host development use Java 25 (Java 21 bytecode), Maven 3.9+, Python 3.11+ (CI uses 3.12), and Node 26 with npm. The API generators use only Python's standard library. These commands start at the repository root.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r apps/ai/requirements.txt
+.venv/bin/python packages/contracts/generate.py --check
+.venv/bin/ruff check apps/ai eval
+.venv/bin/python -m pytest apps/ai
+.venv/bin/python eval/run_eval.py
+
+mvn -f apps/core/pom.xml verify
+
+npm --prefix apps/web install
+npm --prefix apps/web run lint
+docker compose -f infra/compose/docker-compose.yml up --build --wait
+(cd apps/web && npx playwright install chromium && npm test)
+```
+
+Maven resolves dependencies, checks Java source and runs the scorer and PostgreSQL Testcontainers tests. Playwright exercises all demo timelines, Tamil rendering, reconnect/reload and local OCR against the actual services. To run just the Java unit suite without Docker, use `mvn -f apps/core/pom.xml -Dtest=ScorerTest,IntakeTest,DemoScoreTest test`.
+
+After editing either contract, run `python3 packages/contracts/generate.py` before changing consumers. Java clients take a Spring RestClient, Python clients take an httpx.Client, TypeScript uses same-origin Fetch and EventSource, and Dart uses package:http. For a server-side Telegram client supply its secret header on the injected HTTP transport.
+
+The default evaluator makes fresh offline predictions without loading the demo cache. With a reachable migrated AI database, `DATABASE_URL`, `LLM_MODEL` and `LLM_API_KEY`, use `python eval/run_eval.py --provider gemini` or `--provider openai` for a fresh paid-model evaluation. Live provider evaluations send the synthetic corpus to the chosen provider.
+
+With live-provider settings, `python eval/cache_demos.py /tmp/satark-demo-candidate.json` generates fresh responses for the three demos. Review their scores, explanations and regression expectations before replacing the bundled cache.
