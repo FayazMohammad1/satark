@@ -67,7 +67,7 @@ internal object PostCallShield {
         val button = ImageButton(app).apply {
             contentDescription = "Check a recording of the last call"
             elevation=dp(5).toFloat()
-            setImageResource(R.drawable.post_call_shield)
+            setImageResource(R.drawable.ic_satark)
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (app.nightMode()) 0xff205952.toInt() else 0xff00665b.toInt()) }
         }
         layout.addView(hint)

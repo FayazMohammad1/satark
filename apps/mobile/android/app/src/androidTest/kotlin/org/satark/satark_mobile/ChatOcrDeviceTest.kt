@@ -6,6 +6,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatOcrDeviceTest {
+    @Test fun launcherAndNotificationsUseTheCheckShield() {
+        val context=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val icon=context.packageManager.getApplicationIcon(context.applicationInfo)
+        if (android.os.Build.VERSION.SDK_INT>=26) {
+            assertTrue(icon is android.graphics.drawable.AdaptiveIconDrawable)
+            if (android.os.Build.VERSION.SDK_INT>=33)
+                assertNotNull((icon as android.graphics.drawable.AdaptiveIconDrawable).monochrome)
+        }
+        val mark=requireNotNull(context.getDrawable(R.drawable.ic_satark))
+        val bitmap=android.graphics.Bitmap.createBitmap(88,88,android.graphics.Bitmap.Config.ARGB_8888)
+        mark.setBounds(0,0,88,88)
+        mark.draw(android.graphics.Canvas(bitmap))
+        // A tinted notification needs transparent pixels for both the check and exterior.
+        assertEquals(0,android.graphics.Color.alpha(bitmap.getPixel(1,1)))
+        assertEquals(255,android.graphics.Color.alpha(bitmap.getPixel(44,24)))
+        assertEquals(0,android.graphics.Color.alpha(bitmap.getPixel(44,41)))
+        bitmap.recycle()
+        assertEquals(R.drawable.ic_satark,SignalDelivery.ongoing(context).smallIcon.resId)
+    }
+
     @Test fun closingShortcutDialogLeavesServiceOwnedSessionIntact() {
         if (android.os.Build.VERSION.SDK_INT<34) return
         val driver=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()

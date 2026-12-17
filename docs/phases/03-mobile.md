@@ -1,6 +1,6 @@
 # Phase 3 · Mobile and Android automatic mode
 
-**Current checkpoint** · December 17, 2026. [Shortcut launch and Android redesign](#shortcut-launch-and-android-redesign) installed on I2202. This status supersedes earlier plans below.
+**Current checkpoint** · December 17, 2026. [Fresh install with shared icons](#shared-shield-and-first-install) on I2202. The prior pairing and phone permissions were reset. This status supersedes earlier plans below.
 
 ## Phase 3 acceptance status
 
@@ -9,7 +9,7 @@ Implementation for the agreed Android scope is complete. Physical acceptance is 
 | Area | Status and next action |
 | --- | --- |
 | Android | Sign-in, manual review, pairing, notification and usage monitoring, call signals, recording review, contextual risk, warnings, family alerts and responses are implemented. Record remaining [A/B/C/D/F/I/K physical checks](#acceptance-checklist) including spoken language, payment banner, feedback and callback acknowledgement. |
-| Calls and payment | Verify the [post-call file picker and dismissal](#recording-folder-and-dismissal) and a WhatsApp call → messages → PhonePe sequence with synthetic data. Satark held the caller-ID role at the latest installation. This is independent of the WhatsApp reader. |
+| Calls and payment | Verify the [post-call file picker and dismissal](#recording-folder-and-dismissal) and a WhatsApp call → messages → PhonePe sequence with synthetic data. The clean install reset caller ID. Choose Satark for cellular screening if desired. This is independent of the WhatsApp reader. |
 | Chat and family | [Try the five-second test](#five-second-phone-test). The existing [single family summary](02-intervention.md#whatsapp-chat-summary) and 15-second dashboard polling remain. |
 | Parked by user | iOS upload and push support, automatic live call transcription, multi-day memory and offline protection. These are outside this milestone. Keep consented recording import. WhatsApp call notification timing does not contain speech. The [announced bridge](05-productisation.md#future-production-evaluation-for-exotel-and-twilio) is future work. |
 | Later phases | Confirm device results before starting [Phase 4](04-intelligence-recovery.md). No change to prior-report intelligence or live event infrastructure here. |
@@ -701,3 +701,46 @@ December 17, 2026. The floating shortcut failed once before the in-app path work
 - ChatProbeTest.kt in src/testDebug covers leaving a session and the time limit. ChatOcrDeviceTest.kt in src/androidTest opens and finishes the actual shortcut activity with simulated session state. No real projection or private WhatsApp chat was used. Live permission grant, OEM task switching and real chat accuracy remain physical checks.
 - No provider, contract, Docker, database or scoring changes. Existing core and AI services still handle eligible filtered text. [Family and citizen web changes](02-intervention.md#dashboard-redesign) are deployed separately.
 - Used the [existing runtime, install, build and device commands](#build-and-verify-stage-31) from the repository root. Also ran `(cd apps/mobile && dart format lib/appearance.dart lib/main.dart test/widget_test.dart)` and `adb -d shell am start -W -n org.satark.satark_mobile/.MainActivity`. Fixed a 360-pixel Protection title overflow found during testing. Flutter analysis clean, 18 Flutter tests, 39 native unit tests and six I2202 instrumentation tests passed. Installed the latest loopback debug APK with data retained, restored reverse port 3000, verified HTTP 200 on the phone and active foreground monitoring.
+
+## Shared shield and first install
+
+December 17, 2026. The same [web shield](02-intervention.md#shared-shield-icons) now identifies Satark on launcher tiles, the Android splash screen, Flutter navigation and status panels, chat and call overlays, the payment banner, consent and feedback dialogs and all notification types. Android applies system tint to the small notification icon. The check is transparent to preserve its shape.
+
+### First-time setup on the connected phone
+
+1. Sign in as a citizen and pair the phone on Home. This creates a new local pairing. Uninstalling removes local settings and credentials. Existing server records, family links and history are unaffected.
+2. Before starting monitoring, open Protection and choose AI scoring and the WhatsApp shortcut if desired. Grant display over other apps in Android settings for floating buttons.
+3. On Home, tap Start background monitoring. Android asks for notification permission and saved contact lookup when missing. Notification permission enables alerts. Notification access lets Satark read eligible previews and is a separate Android setting. For chat review, allow both notification access and app usage in Settings → Android access. Return to Home and start monitoring again if prompted.
+4. Use the caller-ID role chooser for cellular screening. Phone state and microphone use Android dialogs when needed for the corresponding call features. The system screen-sharing picker opens only when starting a chat session. The fresh installation did not pre-grant access.
+
+### Files and verification
+
+- In apps/mobile, pubspec.yaml bundles assets/satark.png. lib/appearance.dart and lib/main.dart display the mark. test/widget_test.dart checks the sign-in icon and the order of the notification and contact requests before special access. iOS Runner uses updated AppIcon assets and the Satark display name. No iOS feature changes or iOS device verification.
+- Under android/app/src/main, AndroidManifest.xml uses the launcher for regular and round icons. res/mipmap-* holds density-specific, adaptive and themed launcher icons. res/values/brand.xml, drawable/ic_satark.xml and drawable/launcher_foreground.xml supply colors and artwork. Both styles.xml variants reference drawable/satark_launch.xml. ChatInvite, PostCallShield, PaymentBanner, WarningActivity, ClipService, CallCheckService and SignalDelivery use the shared artwork. Debug ChatProbeActivity and ChatProbeService use it for screen consent and the ongoing notification. No new permission, database, server or external service.
+- From root, use the existing Node 26 Compose web image with Sharp 0.35.6. After [web image build](02-intervention.md#whatsapp-chat-summary), regenerate only when artwork changes, then run the check. Generated assets are checked in so a regular mobile build needs no web container.
+
+```sh
+docker run --rm -v "$PWD/apps/web:/repo/apps/web" -v "$PWD/apps/mobile:/repo/apps/mobile" -w /repo -e NODE_PATH=/app/node_modules satark-web node apps/web/scripts/icons.cjs
+docker run --rm -v "$PWD/apps/web:/repo/apps/web" -v "$PWD/apps/mobile:/repo/apps/mobile" -w /repo -e NODE_PATH=/app/node_modules satark-web node apps/web/scripts/icons.cjs --check
+```
+
+Used [the normal Flutter and Gradle setup and tests](#build-and-verify-stage-31). The first incremental link missed the replaced launch background. Renamed it satark_launch and rebuilt successfully. Flutter analysis clean, 18 Flutter tests, 39 Android unit tests and seven ChatOcrDeviceTest checks passed. The new device check renders the notification mask, verifies launcher layers and checks the monitoring notification resource. Live warning appearance still needs user verification after permissions.
+
+For this requested reset only, replaced the normal install -r step with the following. These commands delete Satark's local data. The device test package was installed temporarily and removed after testing.
+
+```sh
+adb -d uninstall org.satark.satark_mobile
+adb -d install apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+adb -d reverse tcp:3000 tcp:3000
+# Run and remove the temporary instrumentation package as in the linked setup.
+adb -d shell pm clear org.satark.satark_mobile
+adb -d shell am start -W -n org.satark.satark_mobile/.MainActivity
+```
+
+Verified matching install and update times, no pairing or monitoring preferences, no grants for notifications, contacts, microphone or phone state, no notification listener access, default usage and overlay settings and no caller-ID holder. The phone reached /api/health with HTTP 200 over USB.
+
+## Colima and USB launch
+
+On December 17, 2026, the [root README](../../README.md#how-to-run-and-test) gained five steps for local startup, Android builds, installation, access and diagnostics. The Mac’s Docker CLI pointed to missing Docker Desktop plugins. Step 1 uses a temporary CLI configuration for Homebrew plugins and the running Colima socket. The phone reaches the web proxy through ADB reverse on port 3000. Service ownership, storage, database schemas and third-party settings are unchanged.
+
+From the repository root, ran the step 1 Compose command with the root `.env` and all five services started. Used `flutter pub get --offline` in step 2 with cached packages and built the USB debug APK. All 18 tests passed with `(cd apps/mobile && flutter test --no-pub --reporter expanded)`. After USB authorization, step 3 updated the I2202 in place and Android reported a cold launch with Satark in the foreground. The step 5 health check returned `{"status":"ok"}` on the Mac and a phone-side HTTP request to `/api/health` returned 200. Left the stack running. This check did not exercise live providers or physical call protection.

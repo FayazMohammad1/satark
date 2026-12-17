@@ -1,5 +1,24 @@
 import 'package:flutter/material.dart';
 
+class SatarkMark extends StatelessWidget {
+  const SatarkMark({super.key, this.size = 26, this.color});
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/satark.png',
+    width: size,
+    height: size,
+    excludeFromSemantics: true,
+    color:
+        color ??
+        IconTheme.of(context).color ??
+        Theme.of(context).colorScheme.primary,
+    filterQuality: FilterQuality.medium,
+  );
+}
+
 ThemeData satarkTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final colors =
@@ -152,11 +171,7 @@ class ShieldStatus extends StatelessWidget {
         Positioned(
           right: -18,
           top: -22,
-          child: Icon(
-            enabled ? Icons.verified_user_rounded : Icons.shield_rounded,
-            size: 148,
-            color: const Color(0x147bffe4),
-          ),
+          child: const SatarkMark(size: 148, color: Color(0x147bffe4)),
         ),
         Padding(
           padding: const EdgeInsets.all(20),
@@ -166,11 +181,8 @@ class ShieldStatus extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    enabled
-                        ? Icons.verified_user_outlined
-                        : Icons.shield_outlined,
-                    color: const Color(0xff9af4d8),
+                  SatarkMark(
+                    color: enabled ? const Color(0xff9af4d8) : Colors.white,
                   ),
                   const SizedBox(width: 10),
                   Expanded(

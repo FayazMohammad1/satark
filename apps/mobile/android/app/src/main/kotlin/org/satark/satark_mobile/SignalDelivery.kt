@@ -32,14 +32,14 @@ internal object SignalDelivery {
         ensureChannel(context)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(context, channel)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_satark)
                 .setContentTitle("Satark monitoring is on")
                 .setContentText("Checking message previews for payment pressure.")
                 .setOngoing(true).build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_satark)
                 .setContentTitle("Satark monitoring is on")
                 .setContentText("Checking message previews for payment pressure.")
                 .setOngoing(true).build()
@@ -225,7 +225,7 @@ internal object SignalDelivery {
             Notification.Builder(context).setPriority(Notification.PRIORITY_HIGH)
         }
         val body = if (reason.isBlank()) message else "$message\n$reason"
-        builder.setSmallIcon(android.R.drawable.ic_dialog_alert)
+        builder.setSmallIcon(R.drawable.ic_satark)
             .setContentTitle("Satark · "+copy.title)
             .setContentText(message)
             .setStyle(Notification.BigTextStyle().bigText(body))
@@ -233,7 +233,7 @@ internal object SignalDelivery {
             .setAutoCancel(signal==null)
         if (signal!=null) {
             val action = WarningActivity.action(app,signal,type)
-            builder.setContentIntent(action).addAction(android.R.drawable.ic_dialog_info,copy.respond,action)
+            builder.setContentIntent(action).addAction(R.drawable.ic_satark,copy.respond,action)
         }
         manager.notify(if (signal==null) 3162 else notificationId,builder.build())
         if (app.getSharedPreferences("signal_debug",0).getBoolean("spoken_warnings",false)) {

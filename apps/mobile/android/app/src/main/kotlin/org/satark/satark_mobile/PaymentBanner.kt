@@ -35,6 +35,8 @@ internal object PaymentBanner {
         }
         banner.addView(TextView(app).apply {
             setText("Satark     ×\n${copy.payment}")
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_satark,0,0,0)
+            compoundDrawablePadding=pad/2
             setTextColor(Color.WHITE)
 
             textSize = 17f

@@ -120,7 +120,7 @@ class ChatProbeService : Service() {
             val stop = PendingIntent.getService(this,0,Intent(this,javaClass).setAction(STOP),PendingIntent.FLAG_IMMUTABLE)
             val open = PendingIntent.getActivity(this,0,Intent(this,ChatProbeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE)
-            val notification = Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_view)
+            val notification = Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_satark)
                 .setContentTitle("Satark · Live Chat Shield")
                 .setContentText(if (review) "WhatsApp · AI review enabled · 60 seconds" else "Local only · 60 seconds")
                 .setOngoing(true).setContentIntent(open)

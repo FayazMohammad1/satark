@@ -59,7 +59,7 @@ internal object ChatInvite {
             minHeight=(48*resources.displayMetrics.density).toInt()
             textSize=15f
             setTextColor(Color.WHITE)
-            setCompoundDrawablesWithIntrinsicBounds(R.drawable.post_call_shield,0,0,0)
+            setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_satark,0,0,0)
             compoundDrawablePadding=pad/2
             setPadding(pad,pad/2,pad,pad/2)
             background=GradientDrawable().apply { setColor(if (context.nightMode()) 0xff205952.toInt() else 0xff005f56.toInt()); cornerRadius=pad*2f }

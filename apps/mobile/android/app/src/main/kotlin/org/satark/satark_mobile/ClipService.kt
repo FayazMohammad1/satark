@@ -26,7 +26,7 @@ class ClipService : Service() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-        startForeground(3142,notification.setSmallIcon(android.R.drawable.ic_btn_speak_now)
+        startForeground(3142,notification.setSmallIcon(R.drawable.ic_satark)
             .setContentTitle("Satark is recording the microphone")
             .setContentText("Return to Satark to review the clip.")
             .setOngoing(true).addAction(Notification.Action.Builder(null,"Stop recording",action).build()).build())

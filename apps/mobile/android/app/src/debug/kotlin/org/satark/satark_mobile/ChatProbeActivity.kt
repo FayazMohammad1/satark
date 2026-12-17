@@ -102,7 +102,13 @@ class ChatProbeActivity : Activity() {
             setOnClickListener { action() }
             body.addView(this,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(4) })
         }
-        line("SATARK    /    WHATSAPP",12f,true).letterSpacing=.1f
+        line("SATARK    /    WHATSAPP",12f,true).apply {
+            letterSpacing=.1f
+            val logo=getDrawable(R.drawable.ic_satark)?.mutate()
+            logo?.setTint(accent)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(logo,null,null,null)
+            compoundDrawablePadding=dp(8)
+        }
         line("Live Chat Shield",23f,true)
         line("Choose One app → WhatsApp. Keep the number and latest message visible. Share only with everyone’s consent.",15f)
         info=line("For 60 seconds, Satark checks the visible chat every 5 seconds. Images stay on this phone. Stop from the notification.",14f)

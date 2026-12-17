@@ -542,7 +542,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            Icon(Icons.shield_rounded, color: theme.colorScheme.primary),
+            SatarkMark(color: theme.colorScheme.primary),
             const SizedBox(width: 8),
             Flexible(
               child: FittedBox(fit: BoxFit.scaleDown, child: Text(heading)),
@@ -571,8 +571,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   label: 'Home',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.shield_outlined),
-                  selectedIcon: Icon(Icons.shield),
+                  icon: SatarkMark(size: 24),
                   label: 'Protection',
                 ),
                 NavigationDestination(

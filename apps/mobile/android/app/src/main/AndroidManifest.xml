@@ -14,6 +14,7 @@
     <application
         android:label="Satark"
         android:name="${applicationName}"
+        android:roundIcon="@mipmap/ic_launcher"
         android:icon="@mipmap/ic_launcher">
         <activity android:name=".WarningActivity" android:exported="false" android:excludeFromRecents="true"
             android:theme="@style/FeedbackTheme" />

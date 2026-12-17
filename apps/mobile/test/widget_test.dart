@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:satark_mobile/main.dart';
+import 'package:satark_mobile/appearance.dart';
 import 'package:satark_mobile/public_api.dart';
 import 'package:satark_mobile/session.dart';
 
@@ -84,25 +85,30 @@ void main() {
     MockClientHandler handler, {
     bool checks = false,
     bool access = true,
+    List<String>? actions,
   }) async {
     var language = 'en';
     var screening = false;
     const permissions = MethodChannel('org.satark.mobile/permissions');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       permissions,
-      (call) async => switch (call.method) {
-        'restorePairing' => null,
-        'warningLanguage' =>
-          (language = call.arguments['code'] as String).isNotEmpty,
-        'requestCallScreeningRole' => screening = true,
-        'permissionStatus' => {
-          'language_$language': true,
-          'usageAccess': access,
-          'notificationAccess': false,
-          'callScreening': screening,
-          'callChecks': checks,
-        },
-        _ => true,
+      (call) async {
+        actions?.add(call.method);
+        return switch (call.method) {
+          'restorePairing' => null,
+          'warningLanguage' =>
+            (language = call.arguments['code'] as String).isNotEmpty,
+          'requestCallScreeningRole' => screening = true,
+          'permissionStatus' => {
+            'language_$language': true,
+            'usageAccess': access,
+            'contacts': false,
+            'notificationAccess': false,
+            'callScreening': screening,
+            'callChecks': checks,
+          },
+          _ => true,
+        };
       },
     );
     final origin = Uri.parse('https://satark.example');
@@ -116,6 +122,7 @@ void main() {
         child: const SatarkApp(),
       ),
     );
+    expect(find.byType(SatarkMark), findsWidgets);
     await tester.enterText(find.byType(TextField).first, 'citizen');
     await tester.enterText(find.byType(TextField).last, 'synthetic-password');
     await tester.tap(find.text('Sign in'));
@@ -136,12 +143,14 @@ void main() {
     addTearDown(
       tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
     );
+    final actions = <String>[];
     await open(
       tester,
       (request) async => request.url.path.endsWith('/login')
           ? login('citizen')
           : http.Response('{"id":"phone","token":"synthetic"}', 200),
       access: false,
+      actions: actions,
     );
     expect(
       Theme.of(tester.element(find.byType(NavigationBar))).brightness,
@@ -151,6 +160,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start background monitoring'));
     await tester.pumpAndSettle();
+    expect(
+      actions,
+      containsAllInOrder(['requestNotificationPermission', 'requestContacts']),
+    );
+    expect(actions, isNot(contains('requestMic')));
     expect(find.text('Choose what to monitor'), findsOneWidget);
     await tester.ensureVisible(find.text('Not now'));
     await tester.pumpAndSettle();

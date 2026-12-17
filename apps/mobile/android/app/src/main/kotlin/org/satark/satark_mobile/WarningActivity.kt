@@ -25,7 +25,7 @@ class WarningActivity : Activity() {
         super.onCreate(state)
         val id = intent.action ?: return finish()
         val copy = Advice.forCode(warningCode())
-        AlertDialog.Builder(this).setTitle(copy.message(intent.getStringExtra("type").orEmpty()))
+        AlertDialog.Builder(this).setIcon(R.mipmap.ic_launcher).setTitle(copy.message(intent.getStringExtra("type").orEmpty()))
             .setItems(copy.choices.toTypedArray()) { _,index -> submit(id,Advice.codes[index]) }
             .setNegativeButton(android.R.string.cancel) { _,_ -> finish() }
             .setOnCancelListener { finish() }.show()

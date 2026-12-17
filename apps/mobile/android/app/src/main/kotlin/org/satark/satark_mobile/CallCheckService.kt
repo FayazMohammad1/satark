@@ -35,7 +35,7 @@ class CallCheckService : Service() {
             }
             @Suppress("DEPRECATION")
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context,"call-checks") else Notification.Builder(context)
-            return builder.setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle(title)
+            return builder.setSmallIcon(R.drawable.ic_satark).setContentTitle(title)
                 .setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
         }

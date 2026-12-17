@@ -128,3 +128,16 @@ for (const role of ["family","citizen"]) {
     }
   });
 }
+
+test("the browser icon matches the Satark shield before sign-in", async ({page})=>{
+  await page.route("**/api/session",route=>route.fulfill({status:401,json:{}}));
+  await page.goto("/");
+  const shield=page.locator(".wordmark .mark path");
+  await expect(shield).toHaveCount(1);
+  const icon=page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(icon).toHaveCount(1);
+  const file=await page.request.get(new URL((await icon.getAttribute("href"))!,page.url()).href);
+  expect(file.ok()).toBeTruthy();
+  expect(await file.text()).toContain(await shield.getAttribute("d"));
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
