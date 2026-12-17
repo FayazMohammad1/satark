@@ -14,8 +14,10 @@ from .normalize import ROOT, normalize
 from .offline import classify
 from .providers import provider
 from .retrieval import retrieve
+from .review import router
 
 app = FastAPI(docs_url=None, redoc_url=None)
+app.include_router(router)
 log = logging.getLogger("uvicorn.error")
 
 

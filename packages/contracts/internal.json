@@ -111,6 +111,66 @@
           }
         }
       }
+    },
+    "/internal/assess": {
+      "post": {
+        "operationId": "assessRisk",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewText"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskVerdict"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or provider unavailable"
+          }
+        }
+      }
+    },
+    "/internal/transcribe": {
+      "post": {
+        "operationId": "transcribeClip",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAudio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewText"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or provider unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -286,6 +346,59 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "ReviewText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 165000
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ]
+      },
+      "ReviewAudio": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 7500000
+          },
+          "englishSpeakers": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "audio"
+        ]
+      },
+      "RiskVerdict": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "reason": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 350
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "score",
+          "reason"
+        ]
       }
     }
   }

@@ -31,6 +31,7 @@ class RequestFilter extends OncePerRequestFilter {
     RequestFilter(RateLimiter limiter, Sessions sessions) { this.limiter = limiter; this.sessions = sessions; }
 
     private String bucketKey(HttpServletRequest req) {
+        if (req.getRequestURI().equals("/api/mobile/signals")) return "mobile:" + req.getRemoteAddr();
         if (req.getCookies() != null && !req.getRequestURI().equals("/api/session/login")) {
             try { return "account:" + sessions.account(req).username(); }
             catch (org.springframework.web.server.ResponseStatusException ignored) { /* Use the anonymous IP quota. */ }

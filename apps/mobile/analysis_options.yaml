@@ -1,0 +1,4 @@
+include: package:flutter_lints/flutter.yaml
+analyzer:
+  exclude:
+    - lib/public_api.dart # Generated from the shared OpenAPI contract.

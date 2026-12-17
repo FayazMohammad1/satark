@@ -12,7 +12,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 class Interventions {
     record Contact(UUID id, String citizen, String family, String state, String phone) {}
-    record Alert(UUID id, String citizen, String summary, String created, boolean acknowledged) {}
+    record ActivityEntry(String time, String kind, String note, String transcript) {}
+    record Alert(UUID id, String citizen, String summary, String created, boolean acknowledged, List<ActivityEntry> events) {}
     record Payment(String decision, String reason, String cooldownUntil, List<Contact> contacts) {}
     private final JdbcTemplate db;
     private final FamilyChannels channels;
@@ -109,23 +110,52 @@ class Interventions {
     }
 
     List<Alert> alerts(String family) {
-        return db.query("""
-            SELECT a.id,t.citizen,i.summary,a.created,a.acknowledged FROM core.family_alerts a
-            JOIN core.contacts t ON t.id=a.contact_id JOIN core.incidents i USING(conversation_id)
-            WHERE t.family=? AND t.state='active' ORDER BY a.created DESC
-            """,(r,n) -> new Alert(r.getObject(1,UUID.class),r.getString(2),r.getString(3),
-                r.getTimestamp(4).toInstant().toString(),r.getBoolean(5)),family);
+        Map<UUID,Alert> inbox = new LinkedHashMap<>();
+        db.query("""
+            WITH inbox AS (
+                SELECT a.id,t.citizen,i.summary,a.created,a.acknowledged,NULL::uuid device_id,NULL::uuid episode_id
+                FROM core.family_alerts a JOIN core.contacts t ON t.id=a.contact_id
+                JOIN core.incidents i USING(conversation_id)
+                WHERE t.family=? AND t.state='active'
+                UNION ALL
+                SELECT a.id,t.citizen,a.summary,a.created_at,a.acknowledged,a.device_id,s.episode_id
+                FROM core.mobile_alerts a JOIN core.contacts t ON t.id=a.contact_id
+                JOIN core.mobile_devices d ON d.id=a.device_id AND d.owner_name=t.citizen
+                JOIN core.device_signals s ON s.device_id=d.id AND s.signal_id=a.signal_id
+                WHERE t.family=? AND t.state='active' AND d.revoked_at IS NULL
+            )
+            SELECT i.*,e.observed_at,e.kind,e.activity_note,coalesce(e.shared_transcript,'') transcript FROM inbox i
+            LEFT JOIN LATERAL (
+                SELECT id,observed_at,kind,activity_note,shared_transcript FROM core.device_signals
+                WHERE device_id=i.device_id AND episode_id=i.episode_id AND activity_note IS NOT NULL
+                UNION ALL
+                SELECT id,help_requested_at,'help','The citizen requested a call. Please contact them now.',NULL
+                FROM core.device_signals WHERE device_id=i.device_id AND episode_id=i.episode_id AND help_requested_at IS NOT NULL
+            ) e ON true
+            ORDER BY i.created DESC,i.id,e.observed_at,e.id
+            """,r -> {
+                UUID id = r.getObject("id",UUID.class);
+                if (!inbox.containsKey(id)) inbox.put(id,new Alert(id,r.getString("citizen"),r.getString("summary"),
+                    r.getTimestamp("created").toInstant().toString(),r.getBoolean("acknowledged"),new ArrayList<>()));
+                if (r.getString("activity_note") != null) inbox.get(id).events().add(new ActivityEntry(
+                    r.getTimestamp("observed_at").toInstant().toString(),r.getString("kind"),r.getString("activity_note"),r.getString("transcript")));
+            },family,family);
+        return List.copyOf(inbox.values());
     }
 
     @Transactional
     public void acknowledge(String actor,UUID id) {
         var existing = db.queryForList("""
             SELECT a.acknowledged FROM core.family_alerts a JOIN core.contacts t ON t.id=a.contact_id
-            WHERE a.id=? AND t.family=? AND t.state='active' FOR UPDATE OF t,a
-            """,Boolean.class,id,actor);
+            WHERE a.id=? AND t.family=? AND t.state='active'
+            UNION ALL
+            SELECT a.acknowledged FROM core.mobile_alerts a JOIN core.contacts t ON t.id=a.contact_id
+            WHERE a.id=? AND t.family=? AND t.state='active'
+            """,Boolean.class,id,actor,id,actor);
         if (existing.isEmpty()) throw missing();
         if (!existing.getFirst()) {
-            db.update("UPDATE core.family_alerts SET acknowledged=true WHERE id=?",id);
+            int changed=db.update("UPDATE core.family_alerts SET acknowledged=true WHERE id=?",id);
+            if(changed==0) db.update("UPDATE core.mobile_alerts SET acknowledged=true WHERE id=?",id);
             audit(actor,"acknowledged",id);
         }
     }

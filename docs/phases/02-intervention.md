@@ -93,3 +93,71 @@ npm --prefix apps/web run test:proxy
 | Physical phone and provider acceptance | Pending a consented recipient, configured destination, and observed receipt and speech on that device. |
 
 [Phase index](../PHASES.md) · [Phase 1 scoring and storage](01-conversation-shield.md)
+
+## December 15 · Family inbox
+
+The [family dashboard](http://localhost:3000/family) now has a contact list, unseen counts, timestamped activity bubbles, distinct call and payment entries and an acknowledgement control. Choose a citizen to switch threads. Newest episodes appear first with activity inside each episode in chronological order. The inbox polls every 15 seconds. Acknowledgement marks the episode seen. Revoking consent removes access. New qualifying escalations reopen the episode.
+
+Web `app/family/page.tsx` and `inbox.css` render the conversation view. The API proxy forwards the reviewed-call route. Core `Interventions.java` reads active consent and the V7 activity fields through the updated FamilyAlert contract. Legacy summaries still render. The [mobile checkpoint](03-mobile.md#december-15--family-activity-and-reviewed-calls) covers the event source, permissions, Docker commands, tests and provider setup.
+
+The Next.js Compose build passed. In Chrome with synthetic API responses, selecting Acknowledge displayed Acknowledged and six activity/alert bubbles fit without horizontal overflow at 1160 and 390 pixels. The live family API returned the expected five events for a synthetic paired call. Original end-to-end consent revocation was not rerun.
+
+## Newest-first session threads
+
+The December 15 update groups each mobile episode in a dated card. The latest activity determines the order of sessions and contacts. Within a card, new activity appears at the top. Open an older card to inspect its history. An attached transcript reads in speaking order. Acknowledgement remains separate from expanding a session.
+
+The family page, SessionThread.tsx and inbox.css render start/update times, a brief interpretation and a recommended check alongside the score. Legacy alert summaries remain available. Active family consent and the citizen’s explicit transcript choice control access. [Core, AI and mobile data flow](03-mobile.md#english-speaker-review-and-session-threads)
+
+The Compose web build passed. A temporary Chrome test using synthetic API responses verified ordering by latest event, acknowledgement and caller/receiver expansion at widths 390 and 1160 without horizontal overflow. The committed regression is apps/web/tests/family-threads.spec.ts. Run `(cd apps/web && npx playwright test tests/family-threads.spec.ts)` after the README dependency setup. The standalone Playwright runner was not exercised in this checkout.
+
+## Automatic call transcripts
+
+SessionThread.tsx now distinguishes **Read automatic transcript** from a citizen-reviewed transcript. For the opt-in phone workflow the family receives a generated summary and English speaker dialogue at 60/100 or above. The speaker labels are estimates. The existing active-consent, session and acknowledgement controls apply. The live synthetic high-risk call produced one family entry and the benign test produced none on retry. [One-tap setup and verification](03-mobile.md#one-tap-call-checks)
+
+### WhatsApp summary availability
+
+December 15. apps/web/app/family/SessionThread.tsx labels message and call scores separately. When an alerted session contains a WhatsApp notification and no shared review, the thread explains that only notification activity is visible. The notice disappears when a summary or transcript arrives through the existing family polling path. This is session-level information. It does not disclose why recording or sharing did not happen. Core still owns access checks and PostgreSQL activity storage. No additional setup. [Phone diagnostics](03-mobile.md#whatsapp-summary-diagnostics)
+
+Rebuilt with `docker compose --env-file .env -f infra/compose/docker-compose.yml up -d --build --wait web`. For the standard Node 26 setup use `(cd apps/web && npm install && npx playwright install chromium && npm test -- family-threads.spec.ts)`. Bundled Chromium was absent here. Ran apps/web/tests/family-threads.spec.ts using the container’s Playwright dependencies and a temporary config selecting installed Chrome against http://127.0.0.1:3000. Both mocked family tests passed, covering missing summaries, reviewed dialogue and automatic English speaker turns.
+
+### Context and imported call alerts
+
+December 16. [Phase 3 setup, service ownership and verification](03-mobile.md#contextual-protection-and-shared-recordings). The existing active contact and device checks still apply. Core MobileApi.java preserves episode linkage for the selected call. High-risk shared recordings update that thread. A linked summary can be shared without the transcript. A private check cannot create a family alert. V9 expands the existing shared transcript column. SessionThread.tsx in apps/web/app/family displays the contextual explanation and score. inbox.css constrains the height of long expanded dialogue. Call state entries do not claim to contain audio. The web API route allows the new owned calls list and recording review through its existing no-store proxy.
+
+Using Node 26, the normal test command after starting Compose is `(cd apps/web && npm install && npx playwright install chromium && npm test -- family-threads.spec.ts)`. Used the local container dependencies and installed Chrome with the temporary configuration described above. All three apps/web/tests/family-threads.spec.ts tests passed, including contextual explanations and metadata-only call status. Live synthetic alerts for the same call and long transcript remained in a single family session. Actual device share acceptance remains pending.
+
+### Left-aligned family activity
+
+December 16. In apps/web/app/family/inbox.css the green payment bubble inherits the same left edge and corner shape as calls and messages. Both right alignment rules were removed. Session order, timestamps, colors, acknowledgements and the alert API stay unchanged. apps/web/tests/family-threads.spec.ts checks the rendered left coordinates of all three event types. With Compose rebuilt as in the [mobile guide](03-mobile.md#post-call-shield), all three Chrome tests passed using the local Playwright setup above. No database or provider changes for this layout.
+
+### Citizen callback requests
+
+December 17. [Phase 3 protection checkpoint](03-mobile.md#december-17-mobile-protection) covers runtime versions, setup, migration, exact root commands and pending phone checks. The paired phone posts a warning ID and one enumerated choice via apps/web/app/api/[...path]/route.ts to core MobileApi.java. V10__mobile_protection.sql adds private feedback and a callback timestamp on the device signal. Only an explicit family choice for an existing warning with a linked active alert reopens the thread. Duplicate requests for the same warning are idempotent. The other four choices remain private. Neither acknowledgement nor feedback trains the model.
+
+Core Interventions.java adds a timestamped callback entry to the existing authorized family view. The family SessionThread.tsx shows it above the original explanation while unacknowledged. Remote support activity carries its own description and does not imply payment. No new external delivery channel. apps/web/tests/family-threads.spec.ts passed four Chrome tests, including the retained risk explanation. apps/mobile/integration/protection_smoke.py exercised acknowledgement, private feedback, callback replay and contextual notes against the running Compose services with a temporary demo pairing. Actual Android notification taps and family response still need phone acceptance.
+
+### WhatsApp screen context
+
+December 17. See the [mobile checkpoint](03-mobile.md#live-chat-shield-conversation-review) for scope, ownership, build commands and device checks. Core MobileApi.java requires a recent same-device WhatsApp notification for the same pseudonymous sender. Core labels screen observations and apparent citizen replies separately from ordinary notifications. The dashboard now groups this evidence as described below. No new family API, database migration or transcript field. The existing summary and duplicate-warning rules apply. apps/mobile/integration/protection_smoke.py passed against Compose with local demo accounts, including rejection of a screen event linked only to SMS, labelled activities and callback replay. The user subsequently confirmed the Android chat test worked.
+
+### WhatsApp chat summary
+
+December 17. The family dashboard now shows the existing context assessment once under **WhatsApp chat summary** when an alert contains WhatsApp screen observations. Previously each estimated incoming message and reply created a separate generic bubble. For an alert without a context assessment, keep the original alert explanation. Never invent chat text or relabel a call review as a chat summary. The assessment can include other evidence in the same session and reflects the decision at alert time.
+
+- In apps/web/app/family, page.tsx continues polling every 15 seconds. SessionThread.tsx filters notification_event notes with the core prefix `WhatsApp screen ·` from displayed activities only. It uses all timestamps for session start and last update. The count covers visible activities. An empty activity list has no expander. Ordinary notifications, payment, call transcripts, callback and acknowledgement stay intact. Keep the prefix in sync with MobileApi.java if the API changes.
+- Core Interventions.java still serves authorized alerts and events through GET /api/alerts/family. PostgreSQL core.mobile_alerts and core.device_signals remain unchanged. There is no additional model call, raw chat storage, API change or database migration. This display change also applies to earlier sessions on reload. See [Android acceptance](03-mobile.md#phase-3-acceptance-status).
+- apps/web/tests/family-threads.spec.ts adds screen-only and mixed-session regression coverage. It failed before the fix with eight repeated notes. All five family tests passed after the local Next.js production rebuild. A read-only Chrome check of the local demo family account found 25 screen notes in the API, one summary card and zero repeated screen rows. Health returned OK.
+
+From the repository root, use Docker Compose v2 and Node 26. For a new environment start [the stack](../../README.md#how-to-run-and-test) first. For the existing running stack with a configured root .env, the targeted rebuild and standard tests are
+
+```sh
+docker compose --env-file .env -f infra/compose/docker-compose.yml up -d --build --wait --no-deps web
+curl -fsS http://127.0.0.1:3000/api/health
+(cd apps/web && npm install && npx playwright install chromium && npm test -- family-threads.spec.ts)
+```
+
+This machine used the existing temporary Playwright dependencies and installed Chrome with the following equivalent runner. The portable source uses the standard command above.
+
+```sh
+NODE_PATH=/private/tmp/satark-web-call node /private/tmp/satark-web-call/@playwright/test/cli.js test --config=/private/tmp/satark-web-call/check.cjs --output=/private/tmp/satark-web-call/results family-threads.spec.ts
+```

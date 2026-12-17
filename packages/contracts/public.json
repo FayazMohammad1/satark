@@ -611,6 +611,392 @@
         },
         "description": "Owner checks a synthetic payee. A risky new payee pauses until the optional ten-minute cooldown expires. An unanalysed conversation without an incident returns pending."
       }
+    },
+    "/api/mobile/devices/pair": {
+      "post": {
+        "operationId": "pairMobileDevice",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePairing"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingInput"
+              }
+            }
+          }
+        },
+        "description": "Pair a named device to the authenticated citizen account. The raw device token is returned once."
+      }
+    },
+    "/api/mobile/devices/{id}/revoke": {
+      "post": {
+        "operationId": "revokeMobileDevice",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/mobile/feedback": {
+      "post": {
+        "operationId": "mobileFeedback",
+        "description": "Paired device only. Annotate its own warning or request a callback on its active family thread.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "signalId",
+                  "choice"
+                ],
+                "properties": {
+                  "signalId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "choice": {
+                    "type": "string",
+                    "enum": [
+                      "scam",
+                      "known",
+                      "genuine",
+                      "unsure",
+                      "family"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid choice, pairing, warning or family link"
+          }
+        }
+      }
+    },
+    "/api/mobile/signals": {
+      "post": {
+        "operationId": "ingestMobileSignal",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileDecision"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceSignal"
+              }
+            }
+          }
+        },
+        "description": "Device bearer required. Optional redacted conversation context requires cloud review consent. Exclude secrets and identifiers.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bearer token returned once by device pairing."
+          }
+        ]
+      }
+    },
+    "/api/mobile/assess": {
+      "post": {
+        "operationId": "assessRisk",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewText"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskVerdict"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or provider unavailable"
+          }
+        }
+      }
+    },
+    "/api/mobile/transcribe": {
+      "post": {
+        "operationId": "transcribeClip",
+        "description": "Citizen session or paired phone bearer for its own recent unsaved cellular call. Shield requests require callId and English transcription.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAudio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewText"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or provider unavailable"
+          }
+        }
+      }
+    },
+    "/api/mobile/review-call": {
+      "post": {
+        "operationId": "reviewCall",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileDecision"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid input or provider unavailable"
+          }
+        }
+      }
+    },
+    "/api/mobile/call-clip": {
+      "post": {
+        "operationId": "analyseCallClip",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDecision"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          },
+          "502": {
+            "description": "Scoring unavailable. A diagnostic request can include the unscored private transcript without a risk decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "preview": {
+                      "type": "object",
+                      "properties": {
+                        "transcript": {
+                          "type": "string"
+                        },
+                        "scoringStarted": {
+                          "type": "string"
+                        },
+                        "transcriptionStarted": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallClip"
+              }
+            }
+          }
+        },
+        "description": "Submit one consented clip. An optional private preview is returned once. Family sharing requires a score of at least 60.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bearer token returned once by device pairing."
+          }
+        ]
+      }
+    },
+    "/api/mobile/recording-review": {
+      "post": {
+        "operationId": "reviewRecording",
+        "description": "Citizen session or paired phone bearer for its own recent unsaved cellular call. Shield requests require callId and English transcription.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingReview"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/devices/{id}/calls": {
+      "get": {
+        "operationId": "recentCalls",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentCall"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -942,6 +1328,12 @@
           },
           "acknowledged": {
             "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityEntry"
+            }
           }
         },
         "required": [
@@ -949,7 +1341,8 @@
           "citizen",
           "summary",
           "created",
-          "acknowledged"
+          "acknowledged",
+          "events"
         ],
         "additionalProperties": false
       },
@@ -1006,6 +1399,408 @@
           "reason",
           "cooldownUntil",
           "contacts"
+        ],
+        "additionalProperties": false
+      },
+      "PairingInput": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "DevicePairing": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceSignal": {
+        "type": "object",
+        "properties": {
+          "signalId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unknown_call",
+              "call_state",
+              "notification_call",
+              "app_foreground",
+              "screen_share",
+              "notification_event",
+              "verification_event"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "call_screening",
+              "notification_listener",
+              "usage_access",
+              "manual"
+            ]
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "integer"
+          },
+          "appCategory": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "messaging",
+              "payment",
+              "other"
+            ]
+          },
+          "senderRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Device-local pseudonym for a verified unsaved number."
+          },
+          "cues": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "authority",
+                "fear_or_reward",
+                "isolation",
+                "payment_ask",
+                "reply",
+                "reply_intent",
+                "reply_declined"
+              ]
+            }
+          },
+          "reviewText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "reply": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "contextSender": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "signalId",
+          "kind",
+          "source",
+          "observedAt",
+          "riskScore",
+          "appCategory"
+        ],
+        "additionalProperties": false
+      },
+      "MobileDecision": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "integer"
+          },
+          "warning": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "riskScore",
+          "warning",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ]
+      },
+      "ReviewAudio": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 7500000
+          },
+          "callId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "englishSpeakers": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "audio"
+        ]
+      },
+      "RiskVerdict": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "reason": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 350
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "score",
+          "reason"
+        ]
+      },
+      "ActivityEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "transcript": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "kind",
+          "note"
+        ]
+      },
+      "CallReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "signalId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "shareTranscript": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deviceId",
+          "signalId",
+          "text",
+          "summary"
+        ]
+      },
+      "CallClip": {
+        "type": "object",
+        "properties": {
+          "callId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "audio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 7500000
+          },
+          "diagnostics": {
+            "type": "boolean",
+            "description": "Request a private, first-response-only preview on the submitting phone."
+          }
+        },
+        "required": [
+          "callId",
+          "audio"
+        ],
+        "additionalProperties": false
+      },
+      "CallDecision": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "integer"
+          },
+          "warning": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "object",
+            "properties": {
+              "transcript": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "scoringStarted": {
+                "type": "string"
+              },
+              "transcriptionStarted": {
+                "type": "string"
+              },
+              "scoringFinished": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "transcript",
+              "summary",
+              "scoringStarted",
+              "transcriptionStarted",
+              "scoringFinished"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "riskScore",
+          "warning",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RecordingReview": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "callId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160000
+          },
+          "shareTranscript": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "signalId"
+        ],
+        "additionalProperties": false
+      },
+      "RecordingResult": {
+        "type": "object",
+        "properties": {
+          "riskScore": {
+            "type": "integer"
+          },
+          "warning": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "riskScore",
+          "warning",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RecentCall": {
+        "type": "object",
+        "properties": {
+          "callId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "time": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId",
+          "time",
+          "kind"
         ],
         "additionalProperties": false
       }

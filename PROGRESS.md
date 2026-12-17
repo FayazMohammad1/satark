@@ -1,6 +1,47 @@
 # Satark engineering handoff
 
-**Current checkpoint:** Phase 1 implementation is complete. The offline demo met its accuracy target. Full-stack health after the last AI startup fix still needs confirmation. Phase 2 source implementation covers sign-in, ownership, consent, family delivery and mock Pay Pause. Runtime acceptance is pending. The Phase 1 lint checkpoint passed 12 AI tests with cached dependencies. Verification with the pinned Ruff release is pending.
+## Resume here
+
+**December 17, 2026 · Android pilot working, Phase 3 still open.** The user confirmed the Live Chat Shield test on I2202. The [latest change](docs/phases/02-intervention.md#whatsapp-chat-summary) is web only. The family dashboard shows one WhatsApp chat summary for the alert, retaining other activity. Local production web rebuild healthy. Five family browser tests passed. The existing demo inbox rendered one summary and no repeated screen notes from 25 observations. Refresh an already open tab. The installed Android APK is unchanged.
+
+1. Open the current workspace or run `tar -xzf satark-phase3-source.tar.gz` in an empty directory and open the extracted satark folder. The source archive includes the working versions of tracked and untracked files, preserving the relative Dart client symlink. The root .gitignore and .dockerignore exclude this local export. Read AGENTS.md, README.md, [phase index](docs/PHASES.md), [Phase 3 status](docs/phases/03-mobile.md#phase-3-acceptance-status) and the family change above. Earlier checkpoints are historical. The original workspace has uncommitted changes and untracked sources including apps/mobile, core migrations, AI review and family components. Preserve them.
+2. Use Docker Compose v2. On the existing machine check health first. On a fresh host create a private root .env from .env.example and configure RISK_PROVIDER, RISK_MODEL and RISK_API_KEY for Gemini, plus SARVAM_API_KEY for speech. Keep real secrets out of chat and version control. Follow [setup](README.md#configure-optional-integrations). Existing volumes, device credentials, APKs and provider keys are outside the snapshot. A new stack needs new demo contact acceptance and phone pairing. Avoid resetting the original data.
+3. Start from the repository root. Use [Node 26 web checks](docs/phases/02-intervention.md#whatsapp-chat-summary) and [Flutter 3.44.9 / Dart 3.12.2 Android commands](docs/phases/03-mobile.md#build-and-verify-stage-31). On a fresh Flutter checkout build once before calling Gradle directly so Flutter prepares its wrapper. The USB APK points to loopback. Reapply reverse after USB reconnect. Use -s SERIAL instead of -d if multiple phones are attached.
+
+```sh
+docker compose --env-file .env -f infra/compose/docker-compose.yml ps
+# Start a new stack or bring up missing services when needed
+docker compose --env-file .env -f infra/compose/docker-compose.yml up -d --build --wait
+curl -fsS http://127.0.0.1:3000/api/health
+adb devices -l
+adb -d reverse tcp:3000 tcp:3000
+```
+
+**Suggested opening prompt for the next coding session**
+
+> Read AGENTS.md, README.md, PROGRESS.md under Resume here and the Phase 2 and 3 checkpoints linked there. Continue Phase 3 from the Android pilot. Inspect the working tree and running services first. Verify the remaining Android acceptance checklist and document evidence and blockers, then review the iOS upload and push gap. Preserve existing functionality. Leave OCR refinement, multi-day history, offline delivery and production telephony for later. Use synthetic data and distinguish device tests from mock tests.
+
+## Historical checkpoints
+
+**Earlier checkpoint** · December 17. [WhatsApp bubble identification](docs/phases/03-mobile.md#whatsapp-bubble-identification) installed on I2202. The later 10/100 trial submitted six screen turns. The first matched window, actual repeats, keyboard masking and redacted identity claims now have regression coverage. 55 tests passed, USB HTTP 200 and monitoring active. Separate synthetic Gemini checks scored 90 and 0. Next verify the live input bar, left/right labels, counts, warning and linked family thread.
+
+**Earlier checkpoint** · December 17. [Missed chat messages](docs/phases/03-mobile.md#live-chat-shield-missed-messages) updated on I2202. 51 tests passed including the on-phone synthetic scoring-input check. USB HTTP 200, monitoring active. Retest the real WhatsApp flow with the new scan, header and submission counters. The earlier trial recorded only notification evidence, scoring 10/100. No live cloud decision was verified in this fix.
+
+**Earlier checkpoint** · December 17. [Live Chat Shield conversation review](docs/phases/03-mobile.md#live-chat-shield-conversation-review) installed on I2202. 72 tests passed including synthetic English and Hindi on the device, plus the family smoke test. Foreground monitoring and USB health 200 verified. Next run the [updated phone checklist](docs/phases/03-mobile.md#check-the-updated-phone) for real layout, number matching, opt-in Gemini and family delivery. Measure battery usage. No live private chat was accessed in verification. E and L remain parked.
+
+**Earlier checkpoint** · December 17. [Stage 3.1 Live Chat Shield](docs/phases/03-mobile.md#stage-31-live-chat-shield-screen-test) installed and running on I2202. 16 Flutter tests, 23 Android unit tests and one real-device synthetic OCR test passed. USB HTTP 200 and monitoring verified. Next [run the controlled WhatsApp test](docs/phases/03-mobile.md#run-a-controlled-test) with single-app consent. Verify both visible messages before Stage 3.2 speaker direction and scrolling deduplication. No OCR data sent to AI or family.
+
+**Earlier checkpoint** · December 17. [Phase 3 protection](docs/phases/03-mobile.md#december-17-mobile-protection) A, B, C, D, F, I and K installed on I2202. 66 tests and one demo feedback smoke test passed. Fixed foreground service recovery after updating, verified active monitoring and USB HTTP 200. [Family callbacks](docs/phases/02-intervention.md#citizen-callback-requests) deployed locally. Next run the [phone acceptance checklist](docs/phases/03-mobile.md#acceptance-checklist), including the Android banner, voice, real notification visibility and prior shield tests. No live threat feed or provider retest this round. E and L remain parked. No other roadmap items added.
+
+**Earlier checkpoint** · December 16. [Remembered recording folder and drag dismissal](docs/phases/03-mobile.md#recording-folder-and-dismissal) installed on I2202. 30 mobile tests passed. USB health 200. Test two calls for folder reuse and a third for dismissal. Google Phone private storage remains inaccessible through the picker.
+
+**Earlier checkpoint** · December 16. [Post-call shield and picker](docs/phases/03-mobile.md#post-call-shield) installed on I2202. USB health 200 and 32 tests passed. [Left-aligned family activity](docs/phases/02-intervention.md#left-aligned-family-activity) deployed locally. Enable the shield and test an answered unsaved cellular call, picker visibility and consented end-to-end scoring. [Exotel and Twilio](docs/phases/05-productisation.md#future-production-evaluation-for-exotel-and-twilio) remain future work.
+
+**Earlier checkpoint** · December 16. [Context scoring and shared recording review](docs/phases/03-mobile.md#contextual-protection-and-shared-recordings) installed and launched on I2202. USB health 200. 53 tests passed, plus synthetic live family delivery and emulator multipart checks. Test real dialer sharing and call milestones next. The app does not stream call audio.
+
+**Earlier checkpoint** · December 15. [Partial mute and empty speech](docs/phases/03-mobile.md#muted-cellular-call-and-saved-recording-fallback) confirmed on I2202. Local audio quality checks and a saved recording shortcut passed 19 mobile tests.
+
+**Earlier checkpoint** · December 15. [Developer call diagnostics](docs/phases/03-mobile.md#developer-call-diagnostics) installed and launched on I2202. Forty-two automated checks passed. A synthetic private preview scored 0/100 without family delivery. Gemini intermittently returned 503. Retest real speaker coverage and the stop trigger with distinct phrases. The app scores a single completed clip. [Native recording test](docs/phases/03-mobile.md#native-recording-visibility-test) found no changes in shared audio during sampling.
 
 **First session back:** Read the [repository instructions](AGENTS.md), run the baseline below, then run the [Phase 2 two-account exercise](docs/phases/02-intervention.md#run-the-two-account-demo). The [Phase 1 file map](docs/phases/01-conversation-shield.md#file-by-file-reading-map) explains every implementation file. The [decision log](docs/DECISIONS.md) records versions and trade-offs.
 
@@ -80,11 +121,13 @@ If startup fails, inspect `docker compose -f infra/compose/docker-compose.yml lo
 
 ## Phase 3 — mobile and Android automatic mode
 
-- [ ] Add device pairing and signal ingestion to the public spec, regenerate clients, extend core tables/channel constraints and associate signals with an authorised device and conversation.
-- [ ] Create `apps/mobile/` with Flutter/Riverpod, uploads, consent controls, alert and debug screens. Request call screening, notification access, app usage and spoken alerts separately. Keep upload mode available when access is declined.
-- [ ] Build Kotlin call screening, notification listener, usage detection, foreground work, on-device scoring, HTTP delivery, TTS and vibration. Use MethodChannel for configuration and EventChannel for UI updates. Exercise detection with Flutter closed.
-- [ ] Score unknown callers, prior reports where available, long calls, WhatsApp call transitions, available screen-sharing signals and opening a payment app. Preserve OTP exclusion. Use permitted signals only. Place warnings before or alongside the UPI app; exclude live call audio and banking overlays.
-- [ ] Deliver a sideloaded APK and iOS upload/push support. Add widget and native tests; reproduce the consented WhatsApp-call → messages → UPI-app flow on a real phone and record speech and family delivery. [Phase 3 guide](docs/phases/03-mobile.md)
+See the [current status and remaining scope](docs/phases/03-mobile.md#phase-3-acceptance-status).
+
+- [x] Add owner-bound device pairing, generated clients, signal ingestion and core migrations.
+- [x] Deliver Android manual review, permission controls, automatic signals, model scoring, citizen warnings, family dashboard and sideloaded debug APK with widget and native tests.
+- [x] Verify a user-observed WhatsApp screen review and simplify the dashboard to one summary per eligible alert.
+- [ ] Complete the remaining physical Android acceptance checks and record end-to-end results.
+- [ ] Close the iOS upload and push gap and confirm scope for event delivery and prior-report context. Keep deferred work separate.
 
 ## Phase 4 — ScamBait, intelligence graph and recovery
 

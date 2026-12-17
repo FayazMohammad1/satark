@@ -1,6 +1,8 @@
 # Satark · Conversation Shield
 Analyse a synthetic conversation for manipulation, message by message, in English and Tamil.
 
+**Continuing on another coding platform?** Start with the [current handoff](PROGRESS.md#resume-here) and [Phase 3 acceptance status](docs/phases/03-mobile.md#phase-3-acceptance-status). The working tree includes untracked source. A clean clone alone can omit the Android app and other changes.
+
 ## How to run and test
 
 From the repository root, start Docker Engine with Compose v2+ and run:
@@ -18,7 +20,7 @@ For host prerequisites and exact commands to run the Python, Java and browser te
 **Phase 1 is implementation-complete.** Conversation Shield supports synthetic uploads, message-by-message scoring, English and Tamil explanations, and Telegram intake. The offline evaluation matched all 232 expected message stages. Full-stack startup after the AI path fix, browser tests and live integrations still await confirmation.
 
 - **Phase 2 · Intervention is implemented in the working tree.** Citizen sign-in, owned conversations, Trusted Circle consent, a family inbox with acknowledgement, and mock UPI Pay Pause are available. Optional adapters deliver alerts via Telegram, FCM and Twilio voice. Full-stack and on-device verification are pending. [Phase 2 guide and test record](docs/phases/02-intervention.md)
-- **Phase 3 · Mobile:** Consumer apps and permission-based Android scam detection.
+- **Phase 3 · Android pilot working, full phase open.** The [family dashboard](docs/phases/02-intervention.md#whatsapp-chat-summary) shows one chat summary per eligible alert. Mobile includes the [debug Live Chat Shield conversation review](docs/phases/03-mobile.md#live-chat-shield-conversation-review) with [bubble identification and keyboard masking](docs/phases/03-mobile.md#whatsapp-bubble-identification), [screen-reading diagnostics](docs/phases/03-mobile.md#live-chat-shield-missed-messages), [cross-app protection, warning languages and citizen feedback](docs/phases/03-mobile.md#december-17-mobile-protection), the [post-call shield](docs/phases/03-mobile.md#post-call-shield) with [remembered recording folder and drag dismissal](docs/phases/03-mobile.md#recording-folder-and-dismissal), [contextual scoring and long recording review](docs/phases/03-mobile.md#contextual-protection-and-shared-recordings), [microphone mute checks and saved recording review](docs/phases/03-mobile.md#muted-cellular-call-and-saved-recording-fallback), [private call diagnostics](docs/phases/03-mobile.md#developer-call-diagnostics), [cellular screening setup](docs/phases/03-mobile.md#cellular-screening-setup), one-tap checks for unsaved calls and [speech recovery](docs/phases/03-mobile.md#speech-recovery) for missing summaries. After per-call consent, Satark transcribes, scores and alerts active family contacts automatically at 60/100. [Setup and verification](docs/phases/03-mobile.md#one-tap-call-checks)
 - **Phase 4 · Intelligence and recovery:** Consented ScamBait, a fraud graph and recovery documents.
 - **Phase 5 · Productisation:** Announced call bridge, privacy controls and platform readiness.
 - **Phase 6 · Scale:** Distributed services, observability, on-device inference and managed deployment.
@@ -28,7 +30,7 @@ New contributors can start with the [Phase 1 walkthrough and file map](docs/phas
 ## AI / Codex phase workflow rule
 
 1. Before starting any new phase, update [PROGRESS.md](PROGRESS.md) with full details of the completed phase, its test results, open issues and the upcoming tasks. Update this README’s high-level status and run steps whenever they change.
-2. Always start each new phase in a fresh Codex session with `/new`. Read `README.md` and `PROGRESS.md` first, then follow the handoff for that phase.
+2. Start each new phase in a fresh coding session (in Codex use `/new`). Read `README.md` and `PROGRESS.md` first, then follow the handoff for that phase.
 
 ## Source layout
 
@@ -36,6 +38,7 @@ New contributors can start with the [Phase 1 walkthrough and file map](docs/phas
 | --- | --- |
 | `apps/core` | Spring Boot entry point `satark.App`, Flyway migrations, S3 storage, scoring, SSE, Telegram webhook, sessions, consent, family delivery and mock payment decisions |
 | `apps/ai` | FastAPI entry point `shield.service:app`, provider adapters, normalisers, Alembic, retrieval |
+| `apps/mobile` | Flutter entry point `lib/main.dart`, Android and iOS runners, manual text analysis and mobile tests |
 | `apps/web` | Next.js App Router entry point `app/page.tsx`, family dashboard at /family, payment simulation at /mock-upi, same-origin proxy, Playwright suite |
 | `packages/contracts` | Public and internal OpenAPI JSON, generator and eight generated client modules |
 | `packages/taxonomy` | Versioned stages and tactics |

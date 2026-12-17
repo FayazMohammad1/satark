@@ -2,7 +2,7 @@ export async function forward(request: Request, path: string) {
   const raw = request.headers.get("x-request-id") || "";
   const id = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(raw) ? raw : crypto.randomUUID();
   const headers = new Headers({"X-Request-Id": id});
-  for (const h of ["content-type", "x-telegram-bot-api-secret-token"]) {
+  for (const h of ["content-type", "x-telegram-bot-api-secret-token", "authorization"]) {
     const value = request.headers.get(h);
     if (value) headers.set(h, value);
   }

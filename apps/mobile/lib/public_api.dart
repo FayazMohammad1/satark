@@ -1,0 +1,1 @@
+../../../packages/contracts/generated/dart/public_api.dart

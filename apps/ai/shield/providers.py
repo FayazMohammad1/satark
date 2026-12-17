@@ -21,8 +21,11 @@ class OpenAI:
         self.headers = {"Authorization": "Bearer " + key}
         self.model = model
 
-    def chat(self, content, schema=None):
+    def chat(self, content, schema=None, system=None):
         body = {"model": self.model, "messages": [{"role": "user", "content": content}]}
+        if system:
+            body["messages"].insert(0, {"role": "system", "content": system})
+            body["store"] = False
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {
                 "name": "labels", "schema": schema, "strict": True}}
@@ -59,8 +62,10 @@ class Gemini:
         self.key = key
         self.model = model
 
-    def generate(self, parts, schema=None):
+    def generate(self, parts, schema=None, system=None):
         body = {"contents": [{"parts": parts}]}
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
         if schema:
             body["generationConfig"] = {"responseMimeType": "application/json", "responseJsonSchema": schema}
         res = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",

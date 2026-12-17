@@ -5,6 +5,9 @@ export type Label = { message_id: string; stage: "contact" | "authority" | "fear
 export type Messages = { messages: Array<Message> };
 export type Labels = { labels: Array<Label> };
 export type Health = { status: string };
+export type ReviewText = { text: string };
+export type ReviewAudio = { audio: string; englishSpeakers: boolean };
+export type RiskVerdict = { score: number; reason: string; summary: string };
 export function normalize(body: Upload) {
   return fetch(`/internal/normalize`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
     if (!response.ok) throw new Error('Request failed (' + response.status + ')');
@@ -21,5 +24,17 @@ export function health() {
   return fetch(`/internal/health`, { method: 'GET' }).then(async response => {
     if (!response.ok) throw new Error('Request failed (' + response.status + ')');
     return await response.json() as Health;
+  });
+}
+export function assessRisk(body: ReviewText) {
+  return fetch(`/internal/assess`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as RiskVerdict;
+  });
+}
+export function transcribeClip(body: ReviewAudio) {
+  return fetch(`/internal/transcribe`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as ReviewText;
   });
 }

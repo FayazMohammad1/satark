@@ -12,9 +12,23 @@ export type Credentials = { username: string; password: string };
 export type Account = { username: string; role: "citizen" | "family" };
 export type ContactInput = { username: string };
 export type Contact = { id: string; citizen: string; family: string; state: "pending" | "active"; phone: string };
-export type FamilyAlert = { id: string; citizen: string; summary: string; created: string; acknowledged: boolean };
+export type FamilyAlert = { id: string; citizen: string; summary: string; created: string; acknowledged: boolean; events: Array<ActivityEntry> };
 export type PaymentInput = { conversationId: string; payee: "new@demo" | "known@demo"; startCooldown: boolean };
 export type PaymentCheck = { decision: "allow" | "pause" | "pending"; reason: string; cooldownUntil: string; contacts: Array<Contact> };
+export type PairingInput = { label: string };
+export type DevicePairing = { id: string; label: string; token: string };
+export type DeviceSignal = { signalId: string; kind: "unknown_call" | "call_state" | "notification_call" | "app_foreground" | "screen_share" | "notification_event" | "verification_event"; source: "call_screening" | "notification_listener" | "usage_access" | "manual"; observedAt: string; riskScore: number; appCategory: "unknown" | "messaging" | "payment" | "other"; senderRef: string; cues: Array<"authority" | "fear_or_reward" | "isolation" | "payment_ask" | "reply" | "reply_intent" | "reply_declined">; reviewText: string; reply: boolean; detail: string; contextSender: string };
+export type MobileDecision = { status: string; riskScore: number; warning: boolean; reason: string };
+export type ReviewText = { text: string };
+export type ReviewAudio = { audio: string; callId: string; englishSpeakers: boolean };
+export type RiskVerdict = { score: number; reason: string; summary: string };
+export type ActivityEntry = { time: string; kind: string; note: string; transcript: string };
+export type CallReview = { deviceId: string; signalId: string; text: string; summary: string; shareTranscript: boolean };
+export type CallClip = { callId: string; audio: string; diagnostics: boolean };
+export type CallDecision = { status: string; riskScore: number; warning: boolean; reason: string; preview: { transcript: string; summary: string; scoringStarted: string; transcriptionStarted: string; scoringFinished: string } };
+export type RecordingReview = { deviceId: string; callId: string; signalId: string; text: string; shareTranscript: boolean };
+export type RecordingResult = { riskScore: number; warning: boolean; reason: string; summary: string };
+export type RecentCall = { callId: string; time: string; kind: string };
 export function importChat(body: Upload) {
   return fetch(`/api/conversations/import`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
     if (!response.ok) throw new Error('Request failed (' + response.status + ')');
@@ -106,5 +120,65 @@ export function checkPayment(body: PaymentInput) {
   return fetch(`/api/risk/check-payment`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
     if (!response.ok) throw new Error('Request failed (' + response.status + ')');
     return await response.json() as PaymentCheck;
+  });
+}
+export function pairMobileDevice(body: PairingInput) {
+  return fetch(`/api/mobile/devices/pair`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as DevicePairing;
+  });
+}
+export function revokeMobileDevice(id: string) {
+  return fetch(`/api/mobile/devices/${encodeURIComponent(id)}/revoke`, { method: 'POST' }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as Health;
+  });
+}
+export function mobileFeedback(body: { signalId: string; choice: "scam" | "known" | "genuine" | "unsure" | "family" }) {
+  return fetch(`/api/mobile/feedback`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as { status: string };
+  });
+}
+export function ingestMobileSignal(body: DeviceSignal) {
+  return fetch(`/api/mobile/signals`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as MobileDecision;
+  });
+}
+export function assessRisk(body: ReviewText) {
+  return fetch(`/api/mobile/assess`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as RiskVerdict;
+  });
+}
+export function transcribeClip(body: ReviewAudio) {
+  return fetch(`/api/mobile/transcribe`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as ReviewText;
+  });
+}
+export function reviewCall(body: CallReview) {
+  return fetch(`/api/mobile/review-call`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as MobileDecision;
+  });
+}
+export function analyseCallClip(body: CallClip) {
+  return fetch(`/api/mobile/call-clip`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as CallDecision;
+  });
+}
+export function reviewRecording(body: RecordingReview) {
+  return fetch(`/api/mobile/recording-review`, { method: 'POST', headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as RecordingResult;
+  });
+}
+export function recentCalls(id: string) {
+  return fetch(`/api/mobile/devices/${encodeURIComponent(id)}/calls`, { method: 'GET' }).then(async response => {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+    return await response.json() as Array<RecentCall>;
   });
 }

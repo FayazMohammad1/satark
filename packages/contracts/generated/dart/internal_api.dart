@@ -22,4 +22,16 @@ class InternalApi {
     if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
     return jsonDecode(response.body);
   }
+  Future<dynamic> assessRisk(Object body) async {
+    final url = Uri.parse('$base/internal/assess');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> transcribeClip(Object body) async {
+    final url = Uri.parse('$base/internal/transcribe');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
 }

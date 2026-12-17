@@ -81,3 +81,53 @@ class PublicApi:
         response = self.http.post("/api/risk/check-payment", json=body)
         response.raise_for_status()
         return response.json()
+
+    def pairMobileDevice(self, body):
+        response = self.http.post("/api/mobile/devices/pair", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def revokeMobileDevice(self, id):
+        response = self.http.post(f"/api/mobile/devices/{id}/revoke")
+        response.raise_for_status()
+        return response.json()
+
+    def mobileFeedback(self, body):
+        response = self.http.post("/api/mobile/feedback", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def ingestMobileSignal(self, body):
+        response = self.http.post("/api/mobile/signals", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def assessRisk(self, body):
+        response = self.http.post("/api/mobile/assess", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def transcribeClip(self, body):
+        response = self.http.post("/api/mobile/transcribe", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def reviewCall(self, body):
+        response = self.http.post("/api/mobile/review-call", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def analyseCallClip(self, body):
+        response = self.http.post("/api/mobile/call-clip", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def reviewRecording(self, body):
+        response = self.http.post("/api/mobile/recording-review", json=body)
+        response.raise_for_status()
+        return response.json()
+
+    def recentCalls(self, id):
+        response = self.http.get(f"/api/mobile/devices/{id}/calls")
+        response.raise_for_status()
+        return response.json()

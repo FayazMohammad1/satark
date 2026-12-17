@@ -1,14 +1,16 @@
 # Satark phase guides
 
+Resuming work? Read the [current handoff](../PROGRESS.md#resume-here) first.
+
 New to the project? Start with the Phase 1 walkthrough. It traces one chat through the browser, Java, Python, PostgreSQL and MinIO, then links to the implementation file by file.
 
 | Guide | What you will learn | Status |
 | --- | --- | --- |
 | [1 · Conversation Shield](phases/01-conversation-shield.md) | Run a synthetic demo, inspect data, configure providers, trace a request, read the code and reproduce checks | Implemented. [AI lint checkpoint](phases/01-conversation-shield.md#ai-lint-and-ocr-fallback-checkpoint) covers local tests and pending pinned CI verification. Full-stack health after the AI startup fix awaits confirmation. |
-| [2 · Intervention](phases/02-intervention.md) | Identity, consented contacts, alerts and the mock payment pause | Implemented in source. Policy and application-source checks passed. Docker, browser and consented device acceptance are pending. |
-| [3 · Mobile](phases/03-mobile.md) | Flutter, native Android signals and independent permission switches | Planned |
+| [2 · Intervention](phases/02-intervention.md) | Identity, consented contacts, alerts and the mock payment pause | [WhatsApp chat summary](phases/02-intervention.md#whatsapp-chat-summary) live locally. Five family Chrome tests passed. |
+| [3 · Mobile](phases/03-mobile.md) | Context scoring, shared recordings and family updates | [Android pilot working, phase open](phases/03-mobile.md#phase-3-acceptance-status). User confirmed Live Chat Shield. [Local CI checks passed](phases/03-mobile.md#phase-3-ci-checkpoint). Device acceptance and iOS work remain. OCR refinement deferred. |
 | [4 · Intelligence and recovery](phases/04-intelligence-recovery.md) | Consented ScamBait, investigator graph and recovery documents | Planned |
-| [5 · Productisation](phases/05-productisation.md) | Announced bridge, privacy controls and platform/provider readiness | Planned |
+| [5 · Productisation](phases/05-productisation.md) | Announced bridge, privacy controls and platform/provider readiness | [Exotel and Twilio evaluation](phases/05-productisation.md#future-production-evaluation-for-exotel-and-twilio) planned |
 | [6 · Platform engineering](phases/06-platform.md) | Distributed adapters, observability, model evaluation and deployment measurements | Planned |
 
 ## Keeping the guides useful

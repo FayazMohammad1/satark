@@ -98,4 +98,64 @@ class PublicApi {
     if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
     return jsonDecode(response.body);
   }
+  Future<dynamic> pairMobileDevice(Object body) async {
+    final url = Uri.parse('$base/api/mobile/devices/pair');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> revokeMobileDevice(String id) async {
+    final url = Uri.parse('$base/api/mobile/devices/${Uri.encodeComponent(id)}/revoke');
+    final response = await client.post(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> mobileFeedback(Object body) async {
+    final url = Uri.parse('$base/api/mobile/feedback');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> ingestMobileSignal(Object body) async {
+    final url = Uri.parse('$base/api/mobile/signals');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> assessRisk(Object body) async {
+    final url = Uri.parse('$base/api/mobile/assess');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> transcribeClip(Object body) async {
+    final url = Uri.parse('$base/api/mobile/transcribe');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> reviewCall(Object body) async {
+    final url = Uri.parse('$base/api/mobile/review-call');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> analyseCallClip(Object body) async {
+    final url = Uri.parse('$base/api/mobile/call-clip');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> reviewRecording(Object body) async {
+    final url = Uri.parse('$base/api/mobile/recording-review');
+    final response = await client.post(url, headers: {'Content-Type':'application/json'}, body: jsonEncode(body));
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
+  Future<dynamic> recentCalls(String id) async {
+    final url = Uri.parse('$base/api/mobile/devices/${Uri.encodeComponent(id)}/calls');
+    final response = await client.get(url);
+    if (response.statusCode >= 400) throw StateError('HTTP ${response.statusCode}');
+    return jsonDecode(response.body);
+  }
 }

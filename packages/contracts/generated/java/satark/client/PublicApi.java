@@ -55,4 +55,34 @@ public record PublicApi(RestClient http) {
   public JsonNode checkPayment(Object body) {
     return http.post().uri("/api/risk/check-payment").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
   }
+  public JsonNode pairMobileDevice(Object body) {
+    return http.post().uri("/api/mobile/devices/pair").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode revokeMobileDevice(String id) {
+    return http.post().uri("/api/mobile/devices/{id}/revoke", id).retrieve().body(JsonNode.class);
+  }
+  public JsonNode mobileFeedback(Object body) {
+    return http.post().uri("/api/mobile/feedback").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode ingestMobileSignal(Object body) {
+    return http.post().uri("/api/mobile/signals").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode assessRisk(Object body) {
+    return http.post().uri("/api/mobile/assess").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode transcribeClip(Object body) {
+    return http.post().uri("/api/mobile/transcribe").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode reviewCall(Object body) {
+    return http.post().uri("/api/mobile/review-call").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode analyseCallClip(Object body) {
+    return http.post().uri("/api/mobile/call-clip").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode reviewRecording(Object body) {
+    return http.post().uri("/api/mobile/recording-review").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode recentCalls(String id) {
+    return http.get().uri("/api/mobile/devices/{id}/calls", id).retrieve().body(JsonNode.class);
+  }
 }

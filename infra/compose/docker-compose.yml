@@ -26,6 +26,10 @@ services:
     build: {context: ../.., dockerfile: apps/ai/Dockerfile}
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://ai_app:${AI_PASSWORD:-local-ai}@db/satark}
+      RISK_PROVIDER: ${RISK_PROVIDER:-gemini}
+      RISK_MODEL: ${RISK_MODEL:-gemini-3.5-flash-lite}
+      RISK_API_KEY: ${RISK_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-offline}
       LLM_API_KEY: ${LLM_API_KEY:-}
       WHISPER_API_KEY: ${WHISPER_API_KEY:-}
@@ -76,7 +80,7 @@ services:
       minio: {condition: service_started}
   web:
     build: {context: ../.., dockerfile: apps/web/Dockerfile}
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["${WEB_BIND_ADDRESS:-127.0.0.1}:3000:3000"]
     depends_on:
       core: {condition: service_healthy}
 volumes:

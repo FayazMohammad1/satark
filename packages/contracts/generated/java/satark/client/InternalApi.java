@@ -11,4 +11,10 @@ public record InternalApi(RestClient http) {
   public JsonNode health() {
     return http.get().uri("/internal/health").retrieve().body(JsonNode.class);
   }
+  public JsonNode assessRisk(Object body) {
+    return http.post().uri("/internal/assess").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
+  public JsonNode transcribeClip(Object body) {
+    return http.post().uri("/internal/transcribe").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
+  }
 }
