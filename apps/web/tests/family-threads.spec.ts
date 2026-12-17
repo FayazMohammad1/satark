@@ -88,7 +88,9 @@ test("screen observations share one alert summary and keep other activity",async
       time:index<2?start:end,kind:"notification_event",note:"WhatsApp screen · "+note
     }));
   const alert={id:"screen",citizen:"citizen",created:end,summary:"Context assessment · impersonation · Score 90/100. "+summary,
-    acknowledged:false,events:screen};
+    acknowledged:false,events:[
+      {time:start,kind:"screen_share",note:"WhatsApp screen · Review requested."}
+    ]};
   const mixed={...alert,id:"mixed",events:[...screen,
     {time:end,kind:"notification_event",note:"Message received from an unsaved number."},
     {time:end,kind:"app_foreground",note:"PhonePe opened."}]};
@@ -140,4 +142,17 @@ test("the browser icon matches the Satark shield before sign-in", async ({page})
   expect(file.ok()).toBeTruthy();
   expect(await file.text()).toContain(await shield.getAttribute("d"));
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
+test("a requested app opening explains both steps without implying a payment",async({page})=>{
+  const time="2026-12-17T07:18:00Z";
+  const note="On WhatsApp, the sender asked to open Telegram. The user then opened Telegram.";
+  const alert={id:"linked",citizen:"citizen",created:time,summary:note+" Score 60/100.",
+    acknowledged:false,events:[{time,kind:"app_foreground",note}]};
+  await page.route("**/api/session",route=>route.fulfill({json:{username:"family",role:"family"}}));
+  await page.route("**/api/contacts",route=>route.fulfill({json:[{id:"contact",citizen:"citizen",state:"active"}]}));
+  await page.route("**/api/alerts/family",route=>route.fulfill({json:[alert]}));
+  await page.goto("/family");
+  await expect(page.locator(".session-card .warning")).toContainText(note);
+  await expect(page.locator(".session-card")).not.toContainText("payment app");
 });

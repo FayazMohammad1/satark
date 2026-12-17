@@ -175,3 +175,15 @@ December 17, 2026. Citizen review, sign-in, Trusted Circle, the family inbox and
 December 17, 2026. apps/web/components/mark.json stores the shield silhouette with a transparent check. components/identity.tsx renders it in both themes. Next.js exposes app/icon.svg and app/apple-icon.png as public metadata icons, including on sign-in. apps/web/scripts/icons.cjs generates the browser, launcher, Flutter and Android vector assets. See [artwork generation and Android setup](03-mobile.md#shared-shield-and-first-install). There are no API, provider or data changes.
 
 Rebuilt the web image and ran the [existing dashboard checks](#whatsapp-chat-summary) with Chrome and the temporary Playwright config. All eight tests in apps/web/tests/family-threads.spec.ts passed, including a signed-out check that the browser icon loads and matches the header path and that the touch icon is linked. Health returned OK.
+
+## Requested app alerts
+
+December 17, 2026. The [mobile signal handler](03-mobile.md#guided-access-and-requested-apps) writes a source, requested app and observed opening to the existing family episode. The dashboard reads the same core inbox. `apps/web/app/family/SessionThread.tsx` avoids treating every app opening as a payment and folds screen submissions into the chat summary. `apps/web/tests/family-threads.spec.ts` checks the Telegram wording. No new database, Docker or provider setup is required.
+
+Rebuilt with [README step 1](../../README.md#how-to-run-and-test). All nine family dashboard tests passed with the project Playwright 1.65.2 runner in a temporary directory and the installed Chrome channel. Equivalent command with web dependencies and Chromium installed is `(cd apps/web && npx playwright test family-threads.spec.ts)`. Browser tests use synthetic responses. Live paired family delivery for this new rule remains unverified.
+
+## Completed WhatsApp review
+
+December 17, 2026. [Live Chat Shield](03-mobile.md#automatic-whatsapp-scoring) now scores the matched chat automatically on Stop or timeout. At 60/100 or above, core refreshes the existing episode card even after a recent preview warning. The family inbox shows Gemini’s short explanation and score under **WhatsApp chat summary**. Screen observations stay out of the message list. Other activity and acknowledgement remain available. No dashboard schema or provider changes were needed.
+
+The `apps/web/tests/family-threads.spec.ts` fixture now covers the final `screen_share` event alongside the earlier message format. All nine Chrome checks passed against the rebuilt stack with the temporary Playwright runner described above. Reproduce with `(cd apps/web && npx playwright test family-threads.spec.ts)` after browser setup. The user confirmed the updated flow worked well. Separate delivery results for each capture ending were not recorded.

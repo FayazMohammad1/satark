@@ -83,6 +83,7 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     MockClientHandler handler, {
+    bool offerSetup = false,
     bool checks = false,
     bool access = true,
     List<String>? actions,
@@ -101,6 +102,7 @@ void main() {
           'requestCallScreeningRole' => screening = true,
           'permissionStatus' => {
             'language_$language': true,
+            'offerSetup': offerSetup,
             'usageAccess': access,
             'contacts': false,
             'notificationAccess': false,
@@ -134,6 +136,22 @@ void main() {
     200,
     headers: {'set-cookie': 'satark_session=test; Path=/; HttpOnly'},
   );
+
+  testWidgets('first sign-in offers one Android setup flow', (tester) async {
+    final actions = <String>[];
+    await open(
+      tester,
+      (_) async => login('citizen'),
+      offerSetup: true,
+      actions: actions,
+    );
+    expect(actions, isNot(contains('setupAccess')));
+    await tester.tap(find.text('Set up access'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(actions.where((action) => action == 'setupAccess'), hasLength(1));
+  });
 
   testWidgets('system night mode and optional monitoring permissions', (
     tester,

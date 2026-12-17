@@ -22,6 +22,15 @@ class ChatProbeService : Service() {
         private const val CHANNEL = "satark-chat-test"
         private const val ID = 3170
 
+        fun showResult(context:Context, result:String) {
+            val open=PendingIntent.getActivity(context,1,Intent(context,ChatProbeActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE)
+            context.getSystemService(NotificationManager::class.java).notify(ID+1,Notification.Builder(context,CHANNEL)
+                .setSmallIcon(R.drawable.ic_satark).setContentTitle("Satark · WhatsApp check")
+                .setContentText(result).setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(ChatProbe.RETAIN).build())
+        }
+
         fun allowed(context: Context): Boolean {
             val ops = context.getSystemService(AppOpsManager::class.java)
             return ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
@@ -117,12 +126,13 @@ class ChatProbeService : Service() {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(CHANNEL,"Live Chat Shield",NotificationManager.IMPORTANCE_LOW))
             check(nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL).importance!=NotificationManager.IMPORTANCE_NONE)
+            nm.cancel(ID+1)
             val stop = PendingIntent.getService(this,0,Intent(this,javaClass).setAction(STOP),PendingIntent.FLAG_IMMUTABLE)
             val open = PendingIntent.getActivity(this,0,Intent(this,ChatProbeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE)
             val notification = Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_satark)
                 .setContentTitle("Satark · Live Chat Shield")
-                .setContentText(if (review) "WhatsApp · AI review enabled · 60 seconds" else "Local only · 60 seconds")
+                .setContentText(if (review) "WhatsApp · Automatic scoring when sharing ends" else "Local only · 60 seconds")
                 .setOngoing(true).setContentIntent(open)
                 .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?,"Stop",stop).build()).build()
             startForeground(ID,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
@@ -236,8 +246,13 @@ class ChatProbeService : Service() {
         if (closed) return
         closed = true
         ChatInvite.capturing=false
+        val review=session
         session=null
-        probe.stop(reason)
+        val eligible=review?.takeIf { it.ready() && allowed(this) &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked }
+        probe.finishCapture(reason,eligible?.order.orEmpty()) {
+            eligible?.send(probe)
+        }
         getSharedPreferences("signal_debug",0).edit().putString("chatDiagnostics",probe.diagnostics()+" end="+reason).apply()
         dropFrames()
         main.removeCallbacksAndMessages(null)
@@ -256,7 +271,7 @@ class ChatProbeService : Service() {
     }
 
     override fun onDestroy() {
-        finishTest("Stopped")
+        finishTest("Service ended")
         super.onDestroy()
     }
 }

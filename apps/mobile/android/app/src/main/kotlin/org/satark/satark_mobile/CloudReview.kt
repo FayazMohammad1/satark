@@ -29,11 +29,24 @@ internal object CloudReview {
         val payment = kind == "app_foreground" && category == "payment"
         val remote = kind == "app_foreground" && detail == "remote"
         val code = kind == "verification_event"
-        val auxiliary = payment || remote || code
+        val requested = kind=="app_foreground" && detail?.startsWith("opened:")==true
+        val finalReview = kind=="screen_share"
+        if (finalReview) {
+            if (sender==null || screenOrder.isEmpty()) return null
+            val protect=related(time,"secret")==sender || screenOrder.any { !it.first && it.second.contains("[sensitive") }
+            val filtered=screenOrder.takeLast(20).map { (mine,text) ->
+                val body=if (mine && protect) "[sensitive reply omitted]" else Protection.preview(text,mine)
+                (if (mine) "Citizen: " else "Sender: ") + body
+            }
+            return "WhatsApp screen reading. Wording and speakers estimated. Unsaved sender.\n" +
+                filtered.joinToString("\n").take(15800)
+        }
+        val auxiliary = payment || remote || code || requested
         if (!auxiliary && kind !in setOf("notification_call","unknown_call","notification_event","call_state")) return null
         turns.removeAll { it.time < time.minusSeconds(1800) }
         val tags = detail.orEmpty().split(",").toSet()
         val peer = when {
+            requested -> sender
             remote -> related(time,"access")
             code -> related(time,"secret")
             payment -> paymentPeer(time)
@@ -41,6 +54,7 @@ internal object CloudReview {
         }
         val line = when {
             peer == null -> ""
+            requested -> "Requested app opened: " + detail!!.substringAfter(":") + ". No transaction confirmed."
             remote -> "Remote support app opened. Screen sharing unconfirmed."
             code -> "Verification notification arrived. No evidence of sharing."
             payment -> "Payment app opened. No transaction confirmed."
@@ -80,7 +94,8 @@ internal object CloudReview {
         val recent = turns.filter { it.sender == peer && it.time <= time && it.line.isNotBlank() }
         // Retain message evidence even when a long call produces many state changes.
         val messages = recent.filter { it.line.startsWith("Sender:") || it.line.startsWith("Citizen:") }.takeLast(20)
-        if (messages.filter { it.line.startsWith("Sender:") }.distinctBy { it.time }.size < 2) return null
+        val urgentSms = "sms" in tags && !reply && tags.any { it in setOf("access","secret","apk","suspect","pressure") }
+        if (!requested && !urgentSms && messages.filter { it.line.startsWith("Sender:") }.distinctBy { it.time }.size < 2) return null
         val activity = recent.filterNot { it.line.startsWith("Sender:") || it.line.startsWith("Citizen:") }.takeLast(8)
         // The alerting notification often arrived before OCR found older messages.
         // Reorder only existing, already privacy-filtered lines in the model input.

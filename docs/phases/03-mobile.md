@@ -1,6 +1,6 @@
 # Phase 3 · Mobile and Android automatic mode
 
-**Current checkpoint** · December 17, 2026. [Fresh install with shared icons](#shared-shield-and-first-install) on I2202. The prior pairing and phone permissions were reset. This status supersedes earlier plans below.
+**Current checkpoint** · December 17, 2026. [Automatic WhatsApp scoring](#automatic-whatsapp-scoring) replaces the manual Send step on I2202.
 
 ## Phase 3 acceptance status
 
@@ -8,10 +8,10 @@ Implementation for the agreed Android scope is complete. Physical acceptance is 
 
 | Area | Status and next action |
 | --- | --- |
-| Android | Sign-in, manual review, pairing, notification and usage monitoring, call signals, recording review, contextual risk, warnings, family alerts and responses are implemented. Record remaining [A/B/C/D/F/I/K physical checks](#acceptance-checklist) including spoken language, payment banner, feedback and callback acknowledgement. |
-| Calls and payment | Verify the [post-call file picker and dismissal](#recording-folder-and-dismissal) and a WhatsApp call → messages → PhonePe sequence with synthetic data. The clean install reset caller ID. Choose Satark for cellular screening if desired. This is independent of the WhatsApp reader. |
-| Chat and family | [Try the five-second test](#five-second-phone-test). The existing [single family summary](02-intervention.md#whatsapp-chat-summary) and 15-second dashboard polling remain. |
-| Parked by user | iOS upload and push support, automatic live call transcription, multi-day memory and offline protection. These are outside this milestone. Keep consented recording import. WhatsApp call notification timing does not contain speech. The [announced bridge](05-productisation.md#future-production-evaluation-for-exotel-and-twilio) is future work. |
+| Android | The user confirmed onboarding, permission setup, cross-app detection, WhatsApp alerts, voice warnings, feedback and acknowledgement. The user also confirmed the automatic scoring update worked. |
+| Calls and payment | The user will revisit post-call shield and recording analysis later. Keep existing device pairing and permission choices. |
+| Chat and family | Follow [automatic WhatsApp scoring](#automatic-whatsapp-scoring) and verify [one family summary](02-intervention.md#completed-whatsapp-review). |
+| Parked by user | Google Messages SMS delivery, iOS upload and push support, automatic live call transcription, multi-day memory and offline protection. These are outside this milestone. Keep consented recording import. WhatsApp call notification timing does not contain speech. The [announced bridge](05-productisation.md#future-production-evaluation-for-exotel-and-twilio) is future work. |
 | Later phases | Confirm device results before starting [Phase 4](04-intelligence-recovery.md). No change to prior-report intelligence or live event infrastructure here. |
 
 ## Run manual analysis
@@ -744,3 +744,61 @@ Verified matching install and update times, no pairing or monitoring preferences
 On December 17, 2026, the [root README](../../README.md#how-to-run-and-test) gained five steps for local startup, Android builds, installation, access and diagnostics. The Mac’s Docker CLI pointed to missing Docker Desktop plugins. Step 1 uses a temporary CLI configuration for Homebrew plugins and the running Colima socket. The phone reaches the web proxy through ADB reverse on port 3000. Service ownership, storage, database schemas and third-party settings are unchanged.
 
 From the repository root, ran the step 1 Compose command with the root `.env` and all five services started. Used `flutter pub get --offline` in step 2 with cached packages and built the USB debug APK. All 18 tests passed with `(cd apps/mobile && flutter test --no-pub --reporter expanded)`. After USB authorization, step 3 updated the I2202 in place and Android reported a cold launch with Satark in the foreground. The step 5 health check returned `{"status":"ok"}` on the Mac and a phone-side HTTP request to `/api/health` returned 200. Left the stack running. This check did not exercise live providers or physical call protection.
+
+## Guided access and requested apps
+
+December 17, 2026. The user confirmed the previous onboarding, WhatsApp alerts, voice warnings, feedback and family acknowledgement. An ordinary SMS produced no alert. Its original sender metadata and score were unavailable. Post-call shield and recording review remain for later device testing.
+
+### Android setup
+
+After citizen sign-in, choose **Set up access** or **Later**. To retry, open **Settings → Android access → Set up missing permissions**. Android manages the individual choices. Return from each special access page to continue. Pair the phone, start monitoring and enable AI scoring if desired. Per-session sharing, folder selection, accessibility shortcuts and optional monitoring features remain separate choices.
+
+### What generates an alert
+
+- With contact lookup, notification access and usage access, an unsaved number can trigger a warning by asking the citizen to open an app and having that app open within five minutes. Core checks the four preceding relevant events on that device, allowing up to three intervening events. It requires the same sender reference and target. A request alone or a mismatched app does not trigger this rule.
+- The rule uses a minimum of 60/100 for a match to warn the citizen and active family even when AI is off. A higher model score takes precedence. This is a precaution. Opening a payment app does not prove a transaction. Use a consenting test sender and synthetic messages, never real payments.
+- Android matches English requests such as “open Telegram”, “opne telegram” or “switch to Skype” against known packages and visible launcher labels. It sends only the requested label as structured evidence. The installed app list stays local. Ambiguous language, hidden previews, saved contacts, service IDs and missing permissions can prevent matching. A generic payment request can match a payment app.
+- With AI scoring on, a single eligible SMS with payment pressure, threats, credential requests, remote access, an installer or suspect link can reach review. Ordinary SMS still needs more context. The family warning threshold is 60. Verification codes remain excluded.
+- For Live Chat Shield on Android 14+ debug builds, start from a recent unsaved WhatsApp notification with monitoring and AI scoring on. Keep the matching number and notification message visible. See [automatic WhatsApp scoring](#automatic-whatsapp-scoring) for the current completion behavior.
+
+### File map and checks
+
+- `apps/mobile/lib/main.dart` and Android `MainActivity.kt` handle the one-time offer, runtime permissions and sequential settings. The choice survives pairing. `test/widget_test.dart` checks sign-in.
+- Android `AndroidManifest.xml`, `AppRequests.kt`, `SatarkNotificationListenerService.kt`, `SatarkMonitoringService.kt`, `SignalDelivery.kt` and `CloudReview.kt` handle SMS metadata, visible app labels, sender matching, redaction and delivery. Debug `ChatFeed.kt`, `ChatProbe.kt`, `ChatProbeService.kt` and `ChatProbeActivity.kt` gate the preview and submission. Tests live in `ProtectionTest.kt`, `ChatRecoveryTest.kt` and `apps/mobile/integration/compose_test.dart`.
+- `apps/core/src/main/java/satark/MobileApi.java` verifies recent requests, stores episode notes in `core.device_signals` and updates `core.mobile_alerts`. No schema or image configuration changes. The existing AI service uses the root environment settings for Gemini. See [family dashboard verification](02-intervention.md#requested-app-alerts).
+
+Used the [root setup, runtime versions and APK commands](../../README.md#how-to-run-and-test) with cached Flutter dependencies and the I2202 serial. Both Compose builds and the following final checks passed after fixing the Java return type, Flutter test timing, a duplicate test variable and updating the previous two-message SMS expectation.
+
+```sh
+(cd apps/mobile && flutter analyze --no-pub && flutter test --no-pub --reporter expanded && flutter test --no-pub integration/compose_test.dart --reporter expanded)
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" apps/mobile/android/gradlew -p apps/mobile/android :app:testDebugUnitTest
+```
+
+All 19 Flutter, 42 Android unit and two Compose tests passed. Synthetic checks covered a wrong app, WhatsApp to Telegram after three other events, duplicate suppression and SMS to PhonePe across another sender. All five containers came up. The APK installed with `adb -d install -r` equivalent targeting I2202, launched in the foreground and returned HTTP 200 over USB. New permission prompts, live cross-app delivery and both capture endings with a real Gemini response remain unverified on hardware.
+
+## Automatic WhatsApp scoring
+
+December 17, 2026. The user confirmed permission setup and cross-app matching. **Google Messages SMS remains unresolved and parked.** The I2202 uses Google Messages. When work resumes on SMS, first verify whether an incoming synthetic message exposes an eligible unsaved sender and preview to the listener. Post-call shield and recording analysis are also deferred.
+
+### Resume on the phone
+
+1. Preserve the existing installation. Check the [Docker and USB connection](../../README.md#how-to-run-and-test). Use the paired Android 14+ debug phone with monitoring, AI scoring, notification access, contacts and usage access enabled. For family verification use an active linked family account.
+2. With a consenting test sender, receive a synthetic WhatsApp notification from an unsaved number. Choose **Start sharing and auto-score**, approve Android sharing for WhatsApp and keep the matching number and notification text visible for a readable sample. The local-only choice never submits a chat.
+3. Stop once from Satark or Android. Repeat in a separate session and wait 60 seconds. Each eligible session automatically sends up to 20 filtered text turns once. Screen images stay on the phone. A locked screen, missing access, unmatched conversation or empty capture must not submit.
+4. Check the score on the phone. Below 60 the final review produces no new family warning. At 60/100 or higher expect a citizen warning and a [family conversation summary](02-intervention.md#completed-whatsapp-review). Check that an earlier notification warning does not suppress the final summary. No separate Send action is required.
+
+### Implementation and verification
+
+- Android debug files under `apps/mobile/android/app/src/debug/kotlin/org/satark/satark_mobile` include the session disclosure in `ChatProbeActivity.kt`, completion and result notification in `ChatProbeService.kt`, single submission in `ChatProbe.kt` and matching and score handling in `ChatFeed.kt`. Main `SignalDelivery.kt` returns the warning flag to avoid a duplicate score notification. `ChatRecoveryTest.kt` covers completion and rejected sessions.
+- `apps/core/src/main/java/satark/MobileApi.java` checks the paired device and recent WhatsApp sender, calls the existing AI assessment route and applies the final threshold independently of preview cooldown. Existing signal IDs deduplicate retries. Core retains the episode and updates its active contacts through `core.device_signals` and `core.mobile_alerts`. No schema, model, provider, prompt or credential changes.
+- From the root with the [README toolchain and Colima setup](../../README.md#how-to-run-and-test), ran the commands below. `ScreenReviewTest.java` uses simulated AI responses at 59 and 60. One Java test and 43 Android tests passed. The [dashboard checks](02-intervention.md#completed-whatsapp-review) passed.
+
+```sh
+docker build -f apps/core/Dockerfile --target build -t satark-screen-review-check .
+docker run --rm satark-screen-review-check mvn -f apps/core/pom.xml -Dtest=ScreenReviewTest test
+docker compose --env-file .env -f infra/compose/docker-compose.yml up -d --build --wait core web
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" apps/mobile/android/gradlew -p apps/mobile/android :app:testDebugUnitTest
+(cd apps/mobile && flutter build apk --debug --no-pub --dart-define=SATARK_ORIGIN=http://127.0.0.1:3000)
+```
+
+All five services started. README step 3 targeted the I2202 by serial for an in-place update. Android reported a cold foreground launch and the phone returned HTTP 200 from `/api/health`. The user subsequently confirmed the updated flow worked well. Separate live results for manual Stop and the 60-second timeout were not recorded.

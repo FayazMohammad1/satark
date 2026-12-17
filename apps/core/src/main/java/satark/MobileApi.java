@@ -126,6 +126,63 @@ class MobileApi {
         return Map.of("status","ok");
     }
 
+    private static List<String> tags(DeviceSignal input) {
+        return Arrays.asList(Objects.toString(input.detail(),"").split(","));
+    }
+
+    private static boolean appLabel(String value) {
+        return value.matches("[A-Za-z][A-Za-z0-9 +.-]{1,39}");
+    }
+
+    private static String requestNote(String label) {
+        return "payment app".equals(label) ? "The sender asked for payment." : "The sender asked to open "+label+".";
+    }
+
+    private Map<String,Object> requestedApp(UUID device,DeviceSignal input) {
+        var label=input.detail().substring(7);
+        UUID peer=input.contextSender();
+        if (!appLabel(label) || peer==null || !"usage_access".equals(input.source()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        // Limit before matching so up to three unrelated events can intervene.
+        var recent=db.query("""
+            SELECT sender_ref,activity_note,observed_at FROM core.device_signals
+            WHERE device_id=? AND observed_at BETWEEN ? AND ? AND signal_id<>?
+              AND kind IN ('notification_event','app_foreground','unknown_call','notification_call','verification_event')
+            ORDER BY observed_at DESC,id DESC LIMIT 4
+            """,(r,n)->new Step(r.getObject(1,UUID.class),r.getString(2),r.getTimestamp(3).toInstant()),
+            device,Timestamp.from(input.observedAt().minusSeconds(300)),Timestamp.from(input.observedAt()),input.signalId());
+        String suffix=" · "+requestNote(label);
+        for (var step:recent) {
+            if (step.note()==null || !step.note().endsWith(suffix)) continue;
+            if (!peer.equals(step.sender()) || !step.time().isBefore(input.observedAt())) break;
+            String channel=step.note().split(" · ")[0];
+            String summary="payment app".equals(label)
+                ? "On "+channel+", the sender asked for payment. The user then opened a payment app."
+                : "On "+channel+", the sender asked to open "+label+". The user then opened "+label+".";
+            if ("payment".equals(input.appCategory())) summary+=" No payment is confirmed.";
+            boolean duplicate=Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM core.device_signals WHERE device_id=? AND episode_sender=?
+                    AND activity_note=? AND warned AND observed_at BETWEEN ? AND ?)
+                """,Boolean.class,device,peer,summary,Timestamp.from(step.time()),Timestamp.from(input.observedAt())));
+            if (duplicate)
+                return save(device,input.signalId(),null,new Decision(null,0,false,"Request already reported."));
+            int score=60;
+            if (input.reviewText()!=null && input.reviewText().length()<=16000) {
+                try { score=Math.max(score,runReview(input.reviewText(),false).required("score").asInt()); }
+                catch (ResponseStatusException unavailable) {
+                    if (!unavailable.getStatusCode().is5xxServerError()) throw unavailable;
+                }
+            }
+            var episode=episode(device,peer,step.time());
+            db.update("UPDATE core.device_signals SET activity_note=?,episode_sender=?,episode_id=? WHERE device_id=? AND signal_id=?",
+                summary,peer,episode,device,input.signalId());
+            return save(device,input.signalId(),episode,new Decision(peer,score,true,summary+" Score "+score+"/100."));
+        }
+        return save(device,input.signalId(),null,new Decision(null,0,false,"No matching recent request."));
+    }
+
+    private record Step(UUID sender,String note,Instant time) {}
+
     private boolean auxiliary(DeviceSignal input) {
         return "verification_event".equals(input.kind()) ||
             ("app_foreground".equals(input.kind()) && "other".equals(input.appCategory()) && "remote".equals(input.detail()));
@@ -147,7 +204,11 @@ class MobileApi {
         if (auxiliary(input) && (input.contextSender()==null ||
             !("verification_event".equals(input.kind()) ? "notification_listener" : "usage_access").equals(input.source())))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        if ("manual".equals(input.source()) && "notification_event".equals(input.kind()) &&
+        boolean finalReview="screen_share".equals(input.kind()) && "manual".equals(input.source())
+            && tags(input).contains("screen") && input.reviewText()!=null;
+        if ("screen_share".equals(input.kind()) && input.senderRef()!=null && !finalReview)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if (finalReview || "manual".equals(input.source()) && "notification_event".equals(input.kind()) &&
             Arrays.asList(Objects.toString(input.detail(),"").split(",")).contains("screen")) {
             // Independently require a recent WhatsApp notification from this peer on this phone.
             if (input.senderRef()==null || !Boolean.TRUE.equals(db.queryForObject("""
@@ -167,6 +228,8 @@ class MobileApi {
                 SELECT risk_score, warned, reason FROM core.device_signals WHERE device_id=? AND signal_id=?
                 """,(r,n) -> response(r.getInt(1),r.getBoolean(2),r.getString(3)),device,input.signalId());
         }
+        if ("app_foreground".equals(input.kind()) && Objects.toString(input.detail(),"").startsWith("opened:"))
+            return requestedApp(device,input);
         boolean payment = "app_foreground".equals(input.kind()) && "payment".equals(input.appCategory());
         UUID sender = payment || auxiliary(input) ? latestSender(device,input.observedAt()) : input.senderRef();
         if ((payment || auxiliary(input)) && input.contextSender()!=null && !input.contextSender().equals(sender)) sender=null;
@@ -180,7 +243,9 @@ class MobileApi {
             UPDATE core.device_signals SET activity_note=?,incoming_message=?,episode_id=?,episode_sender=?
             WHERE device_id=? AND signal_id=?
             """,note(input,cues,reply),incoming,episode,sender,device,input.signalId());
-        boolean contextCall = input.reviewText()!=null && Set.of("unknown_call","notification_call","call_state").contains(input.kind());
+        if ("manual".equals(input.source()) && "notification_event".equals(input.kind()) && input.reviewText()==null)
+            return save(device,input.signalId(),episode,new Decision(sender,0,false,"Screen context recorded."));
+        boolean contextCall = finalReview || input.reviewText()!=null && Set.of("unknown_call","notification_call","call_state").contains(input.kind());
         if (auxiliary(input) && input.reviewText()==null)
             return save(device,input.signalId(),episode,new Decision(sender,0,false,"Activity recorded."));
         if (!auxiliary(input) && !contextCall && !incoming && !payment && !"notification_event".equals(input.kind()))
@@ -189,7 +254,9 @@ class MobileApi {
             SELECT count(DISTINCT observed_at) FROM core.device_signals
             WHERE device_id=? AND episode_id=? AND incoming_message AND observed_at BETWEEN ? AND ?
             """,Integer.class,device,episode,Timestamp.from(input.observedAt().minusSeconds(input.reviewText()==null ? 300 : 1800)),Timestamp.from(input.observedAt()));
-        if (count < 2) {
+        boolean urgentSms=incoming && input.reviewText()!=null && tags(input).contains("sms") &&
+            tags(input).stream().anyMatch(Set.of("pressure","access","secret","apk","suspect")::contains);
+        if (count < 2 && !urgentSms && !finalReview) {
             return save(device,input.signalId(),episode,new Decision(sender,0,false,"Waiting for another incoming message."));
         }
         try {
@@ -220,6 +287,7 @@ class MobileApi {
     }
 
     private String note(DeviceSignal input,List<String> cues,boolean reply) {
+        if ("screen_share".equals(input.kind())) return "WhatsApp screen · Review requested.";
         if ("verification_event".equals(input.kind())) return "A verification message arrived. No code was collected.";
         if (auxiliary(input)) return "A remote support app opened. Screen sharing is unconfirmed.";
         if ("app_foreground".equals(input.kind())) return "phonepe".equals(input.detail()) ?
@@ -261,6 +329,9 @@ class MobileApi {
         if (cues.contains("isolation")) facts.add("asked for secrecy");
         if (cues.contains("payment_ask")) facts.add("asked for money");
         String channel=tags.contains("sms") ? "SMS" : tags.contains("wa") ? "WhatsApp" : tags.contains("tg") ? "Telegram" : "";
+        if (!channel.isEmpty() && "notification_listener".equals(input.source()))
+            for (String tag:tags) if (tag.startsWith("request:") && appLabel(tag.substring(8)))
+                return channel+" · "+requestNote(tag.substring(8));
         String note=facts.isEmpty() ? "Message received from an unsaved number." : "The sender " + String.join(", ",facts) + ".";
         if (screen) return "WhatsApp screen · "+(facts.isEmpty() ? "Apparent incoming message." : "Estimated sender activity · "+String.join(", ",facts)+".");
         return channel.isEmpty() ? note : channel+" · "+note;
@@ -480,20 +551,20 @@ class MobileApi {
         return response(decision.score(),decision.warn(),decision.reason());
     }
 
-    private static final Set<String> COMMUNICATION = Set.of("call_state","unknown_call","notification_call","notification_event");
+    private static final Set<String> COMMUNICATION = Set.of("screen_share","call_state","unknown_call","notification_call","notification_event");
     private static final Map<String,String> LABELS = Map.of(
         "authority","a message claimed authority", "fear_or_reward","a message used a threat or promised reward",
         "isolation","a message asked for secrecy", "payment_ask","a message asked for money",
         "reply","the citizen replied", "reply_intent","the citizen indicated willingness to pay",
         "reply_declined","the citizen declined to pay");
     private static final Map<String,Integer> WEIGHTS = Map.of("authority",12,"fear_or_reward",16,"isolation",18,"payment_ask",25);
-    private record Decision(UUID sender, int score, boolean warn, String reason) {}
+    record Decision(UUID sender, int score, boolean warn, String reason) {}
     private record Event(UUID sender,String kind,String cues,Instant time) {}
     private static Map<String,Object> response(int score,boolean warn,String reason) {
         return Map.of("status","ok","riskScore",score,"warning",warn,"reason",reason);
     }
 
-    private Decision modelDecision(UUID device, DeviceSignal input) {
+    Decision modelDecision(UUID device, DeviceSignal input) {
         boolean payment = "app_foreground".equals(input.kind()) && "payment".equals(input.appCategory());
         if (!payment && !auxiliary(input) && !COMMUNICATION.contains(input.kind()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -505,7 +576,10 @@ class MobileApi {
         String reason = result.required("reason").asString().replace('_',' ');
         String summary = "Context assessment · " + reason + " · Score " + score + "/100. " +
             result.required("summary").asString();
-        return new Decision(sender,score,shouldWarn(device,sender,input.observedAt(),score,payment),summary);
+        // A completed screen review replaces any earlier preview warning in the same family card.
+        boolean warn = "screen_share".equals(input.kind()) ? score >= 60
+            : shouldWarn(device,sender,input.observedAt(),score,payment);
+        return new Decision(sender,score,warn,summary);
     }
 
     private boolean shouldWarn(UUID device, UUID sender, Instant time, int score, boolean payment) {

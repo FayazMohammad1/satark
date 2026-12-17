@@ -178,6 +178,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             );
           }
           await refreshPermissions();
+          if (mounted && permissions['offerSetup'] == true) await setupAccess();
           if (mounted) {
             WidgetsBinding.instance.addPostFrameCallback(
               (_) => checkRecording(),
@@ -252,6 +253,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       if (mounted) {
         setState(() => error = 'Could not read Android permission status.');
       }
+    }
+  }
+
+  Future<void> setupAccess() async {
+    final start = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Set up Android access'),
+        scrollable: true,
+        content: const Text(
+          'Android will ask for notifications, contacts to identify unsaved numbers, phone state and microphone access for call tools. '
+          'Then choose Satark on each settings screen for notification previews, app usage, floating warnings and caller ID. Return after each choice.\n\n'
+          'You can decline any step. Monitoring, AI review and screen sharing still need your consent.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Later'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Set up access'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) {
+      await requestPermission(start == true ? 'setupAccess' : 'skipSetup');
     }
   }
 
@@ -752,7 +781,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       contentPadding: EdgeInsets.zero,
                       title: const Text('AI scoring for notifications'),
                       subtitle: const Text(
-                        'After two incoming messages, AI checks up to 20 filtered previews and replies from the same unsaved number over 30 minutes, with call activity and payment app openings. Private details may remain. High-risk summaries go to active family contacts. Turn off for local phrase matching.',
+                        'AI checks up to 20 filtered previews and replies per unsaved number over 30 minutes. Two incoming messages normally trigger review. A sensitive SMS or opening a requested app can trigger it sooner. Private details may remain. High-risk summaries go to active family contacts. Turn off for local phrase matching.',
                       ),
                       value: permissions['cloudReview'] ?? false,
                       onChanged: busy || monitoring
@@ -972,8 +1001,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     'Android access',
                     Icons.admin_panel_settings_outlined,
                     [
+                      OutlinedButton(
+                        onPressed: setupAccess,
+                        child: const Text('Set up missing permissions'),
+                      ),
                       const Text(
-                        'Check unsaved SMS, WhatsApp and Telegram previews for links, sensitive requests and remote access. App usage adds support and payment app openings. AI can use a verification notice after a sensitive request. Its code stays private.',
+                        'Check unsaved SMS, WhatsApp and Telegram previews for links, sensitive requests and remote access. Opening an app requested by an unsaved sender within five minutes can warn you and linked family, even with AI off. AI can use a verification notice after a sensitive request. Its code stays private.',
                       ),
                       permissionRow(
                         'Saved contact lookup',

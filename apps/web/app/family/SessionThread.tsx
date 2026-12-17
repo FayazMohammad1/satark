@@ -25,7 +25,7 @@ function explanation(alert:FamilyAlert) {
   } else if (message.includes("coercion")) concern="The person may be using threats to force a quick decision.";
   else if (message.includes("financial exploitation")) concern="Someone may be pressuring your contact to send money.";
   else if (message.includes("deception")) concern="The request may rely on misleading claims.";
-  const action=alert.events?.some(e=>e.kind==="app_foreground" && !e.note.includes("remote support"))
+  const action=alert.events?.some(e=>e.kind==="app_foreground" && /^(PhonePe|A payment app) opened/.test(e.note))
     ? "A payment app opened. Call before money moves."
     : "Call your contact and verify the request together.";
   const source=message.includes("Call review") ? "Call score" : "Message score";
@@ -37,7 +37,7 @@ export default function SessionThread({alert,busy,markSeen,expanded}:{
 }) {
   const timeline=[...(alert.events??[])].reverse().sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
   // Screen observations contribute to the session time and assessment, not separate family updates.
-  const entries=timeline.filter(e=>!(e.kind==="notification_event" && e.note.startsWith("WhatsApp screen ·")));
+  const entries=timeline.filter(e=>!((e.kind==="notification_event" || e.kind==="screen_share") && e.note.startsWith("WhatsApp screen ·")));
   const chatSummary=entries.length!==timeline.length && alert.summary.startsWith("Context assessment · ");
   const noSummary=entries.some(e=>e.kind==="notification_call") &&
     !entries.some(e=>e.transcript || /^(AI call summary|Citizen’s call summary)/.test(e.note));

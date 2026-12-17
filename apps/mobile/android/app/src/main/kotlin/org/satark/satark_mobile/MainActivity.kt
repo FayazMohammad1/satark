@@ -27,6 +27,42 @@ class MainActivity : FlutterActivity() {
     private val debugPrefs get() = getSharedPreferences("signal_debug", MODE_PRIVATE)
     private var notificationRequest: MethodChannel.Result? = null
 
+    private val setupPrefs get() = getSharedPreferences("android_setup", MODE_PRIVATE)
+    private var setup: MethodChannel.Result? = null
+    private val settingsQueue = java.util.ArrayDeque<Pair<String,Intent>>()
+
+    private fun setupAccess(result: MethodChannel.Result) {
+        if (setup != null) return result.success(false)
+        setup = result
+        setupPrefs.edit().putBoolean("setupOffered", true).apply()
+        val runtime = buildList {
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+            add(Manifest.permission.READ_CONTACTS)
+            if (Build.VERSION.SDK_INT >= 31) add(Manifest.permission.READ_PHONE_STATE)
+            add(Manifest.permission.RECORD_AUDIO)
+        }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        settingsQueue.add("notificationAccess" to Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        settingsQueue.add("usageAccess" to Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        settingsQueue.add("overlay" to Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            android.net.Uri.parse("package:$packageName")))
+        if (Build.VERSION.SDK_INT >= 29) {
+            val roles = getSystemService(RoleManager::class.java)
+            if (roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING))
+                settingsQueue.add("callScreening" to roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+        }
+        if (runtime.isEmpty()) nextSetting() else requestPermissions(runtime.toTypedArray(), 709)
+    }
+
+    private fun nextSetting() {
+        while (settingsQueue.isNotEmpty()) {
+            val (key, intent) = settingsQueue.removeFirst()
+            if (permissionStatus()[key] != true &&
+                runCatching { startActivityForResult(intent, 710) }.isSuccess) return
+        }
+        setup?.success(true)
+        setup = null
+    }
+
     private var contactsRequest: MethodChannel.Result? = null
 
     private val recorder = ClipService.recorder
@@ -53,6 +89,7 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Activity result callback")
     override fun onActivityResult(code: Int, status: Int, data: Intent?) {
         super.onActivityResult(code, status, data)
+        if (code == 710) return nextSetting()
         if (code == 708) {
             inbox.folder.picked(if (status==RESULT_OK) data?.data else null)
             return
@@ -110,6 +147,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 709) return nextSetting()
         if (requestCode == 706) {
             phoneRequest?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
             phoneRequest = null
@@ -233,6 +271,8 @@ class MainActivity : FlutterActivity() {
                             addCategory(Intent.CATEGORY_OPENABLE)
                         },705)
                     }
+                    "setupAccess" -> setupAccess(result)
+                    "skipSetup" -> result.success(setupPrefs.edit().putBoolean("setupOffered", true).commit())
                     "permissionStatus" -> result.success(permissionStatus() + Advice.languages.associate {
                         "language_$it" to (warningCode()==it)
                     })
@@ -357,6 +397,7 @@ class MainActivity : FlutterActivity() {
             getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
         } else false
         return mapOf(
+            "offerSetup" to !setupPrefs.getBoolean("setupOffered", false),
             "recordingFolder" to inbox.folder.configured(),
             "chatShortcut" to debugPrefs.getBoolean("chatShortcut",false),
             "chatSupported" to (Build.VERSION.SDK_INT>=34),

@@ -47,7 +47,12 @@ class SatarkNotificationListenerService : NotificationListenerService() {
         if (note.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         val extras = note.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-        val number = NotificationEvidence.number(title)
+        val number = NotificationEvidence.number(title) ?: if (channel=="sms") {
+            // Some SMS apps put a display label in the title and tel: in the person metadata.
+            @Suppress("DEPRECATION")
+            val people = extras.getStringArray(Notification.EXTRA_PEOPLE).orEmpty()
+            people.mapNotNull { NotificationEvidence.number(it) }.distinct().singleOrNull()
+        } else null
         prefs.edit().putString("last_notification_package", app)
             .putInt("notification_count", prefs.getInt("notification_count", 0) + 1).apply()
         val since = maxOf(prefs.getLong("monitoringSince", 0L), System.currentTimeMillis() - 300_000)
@@ -88,7 +93,7 @@ class SatarkNotificationListenerService : NotificationListenerService() {
                 if (time >= System.currentTimeMillis()-30000) {
                     Protection.caution(tags.split(",").toSet())?.let { SignalDelivery.caution(this,id,it) }
                 }
-                listOf(channel,tags).filter { it.isNotEmpty() }.joinToString(",")
+                listOf(channel,tags,if (channel=="sms" && !reply && cues.any { it=="payment_ask" || it=="fear_or_reward" }) "pressure" else "").filter { it.isNotEmpty() }.joinToString(",")
             } else null
             SignalDelivery.send(this,kind,"notification_listener","messaging",ref,cues,Instant.ofEpochMilli(time),
                 id,text?.toString(),reply,detail)
@@ -123,7 +128,7 @@ class SatarkNotificationListenerService : NotificationListenerService() {
                     val from = NotificationEvidence.number(person?.uri) ?: NotificationEvidence.number(person?.name?.toString()) ?: peer
                     deliver("notification_event", from, message.timestamp, message.text, person == null || person == style.user)
                 }
-                return
+                if (messages.isNotEmpty()) return
             }
         }
         if (note.category == Notification.CATEGORY_MESSAGE || number != null) {

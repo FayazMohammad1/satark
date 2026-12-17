@@ -6,6 +6,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProtectionTest {
+    @Test fun matchOnlyExplicitRequestsAndEscalateSensitiveSmsForReview() {
+        val labels=mapOf("tg" to "Telegram", "pay" to "PhonePe", "x" to "Skype")
+        assertEquals("Telegram",AppRequests.target("opne telegram I will send you",labels))
+        assertEquals("Skype",AppRequests.target("switch to Skype",labels))
+        assertEquals("PhonePe",AppRequests.target("Open phone pe",labels))
+        assertNull(AppRequests.target("do not open Telegram",labels))
+        assertNull(AppRequests.target("Telegram was down",labels))
+        CloudReview.clear()
+        val peer=UUID.randomUUID()
+        fun sms(tag:String)=CloudReview.context(UUID.randomUUID(),peer,Instant.now(),
+            "notification_event","messaging","send your PIN",false,tag)
+        assertNull(sms("sms"))
+        CloudReview.clear()
+        assertTrue(sms("sms,secret")!!.contains("sensitive credentials requested"))
+        CloudReview.clear()
+    }
+
     @Test fun resumeOnlyAnOptedInPairedMonitorWithAccessAfterUpgrade() {
         assertTrue(shouldResumeMonitoring(true,false,true,true,true))
         assertFalse(shouldResumeMonitoring(false,false,true,true,true))
@@ -42,14 +59,14 @@ class ProtectionTest {
         assertFalse(Protection.remoteApp("org.example.anydesk"))
     }
 
-    @Test fun contextualSignalsRequireMatchingPeerAndTwoIncomingTurns() {
+    @Test fun sensitiveSmsCanStartReviewButUnrelatedSignalsStillRequireMatchingPeer() {
         CloudReview.clear()
         val a = UUID.randomUUID()
         val b = UUID.randomUUID()
         val now = Instant.now()
         fun turn(t: Long, sender: UUID?, body: String, detail: String, kind: String="notification_event",reply: Boolean=false) =
             CloudReview.context(UUID.randomUUID(),sender,now.plusSeconds(t),kind,"other",body,reply,detail)
-        assertNull(turn(0,a,"Send your password","sms,secret"))
+        assertTrue(turn(0,a,"Send your password","sms,secret")!!.contains("[sensitive message omitted]"))
         assertNull(turn(1,null,"","", "verification_event"))
         assertNull(turn(2,a,"NeverUploadThis","wa",reply=true))
         val text=turn(3,a,"install AnyDesk","tg,access")!!

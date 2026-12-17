@@ -60,7 +60,7 @@ adb -d shell am start -W -n org.satark.satark_mobile/.MainActivity
 
 ### Step 4. Access the application
 
-Open [Satark on the web](http://localhost:3000) or use the app opened in step 3. The default local username is **citizen** and the password is **citizen-demo**. Choose a demo on the web. The default text analyser works offline after the build. For Android pairing and permissions, follow the [first-install guide](docs/phases/03-mobile.md#shared-shield-and-first-install).
+Open [Satark on the web](http://localhost:3000) or use the app opened in step 3. The default local username is **citizen** and the password is **citizen-demo**. Choose a demo on the web. The default text analyser works offline after the build. For [guided permission setup and requested app warnings](docs/phases/03-mobile.md#guided-access-and-requested-apps), start with **Set up access** after sign-in. With [automatic WhatsApp scoring](docs/phases/03-mobile.md#automatic-whatsapp-scoring), choose **Start sharing and auto-score**. Stopping or reaching 60 seconds submits the matched chat without another tap. For Android pairing, follow the [first-install guide](docs/phases/03-mobile.md#shared-shield-and-first-install).
 
 ### Step 5. Check services, run tests and stop the stack
 

@@ -55,6 +55,7 @@ internal object SignalDelivery {
 
     fun clear() {
         history.clear()
+        AppRequests.clear()
         risk = null
         lastPayment = null
         PaymentBanner.clear()
@@ -89,19 +90,23 @@ internal object SignalDelivery {
              senderRef: UUID? = null, cues: List<String> = emptyList(), observedAt: Instant = Instant.now(),
              signalId: UUID = UUID.randomUUID(), preview: String? = null, reply: Boolean = false, detail: String? = null, assess: Boolean = true,
              screenOrder: List<Pair<Boolean,String>> = emptyList(),
-             onAssessment: ((String) -> Unit)? = null) {
+             requested: AppRequests.Request? = null,
+             onAssessment: ((String, Boolean) -> Unit)? = null) {
         val prefs = context.getSharedPreferences("signal_debug", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("monitoring", false)) return
         val runId = prefs.getString("runId", null) ?: return
         val cloud = prefs.getBoolean("cloudReview",false)
-        val linked = kind=="verification_event" || detail=="remote" || category=="payment"
-        val peer = if (linked && cloud) CloudReview.paymentPeer(observedAt) else senderRef
+        val target = if (kind=="notification_event" && !reply && senderRef!=null &&
+            source=="notification_listener" && !preview.isNullOrBlank())
+            AppRequests.record(context,signalId,senderRef,observedAt,preview,"payment_ask" in cues) else null
+        val linked = requested!=null || kind=="verification_event" || detail=="remote" || category=="payment"
+        val peer = requested?.peer ?: if (linked && cloud) CloudReview.paymentPeer(observedAt) else senderRef
         if ((kind=="verification_event" || detail=="remote") && peer==null) return
-        val review = if (cloud) CloudReview.context(signalId,senderRef,observedAt,kind,category,preview,reply,detail,screenOrder) else null
+        val review = if (cloud) CloudReview.context(signalId,requested?.peer ?: senderRef,observedAt,kind,category,preview,reply,detail,screenOrder) else null
         val body = JSONObject()
             .put("reviewText",if (assess) review else null)
             .put("contextSender",if (linked) peer?.toString() else null)
-            .put("detail",detail)
+            .put("detail",if (target==null) detail else "$detail,request:$target")
             .put("reply",reply)
             .put("signalId", signalId.toString())
             .put("senderRef", senderRef?.toString())
@@ -115,7 +120,7 @@ internal object SignalDelivery {
         fun active() = cloud == prefs.getBoolean("cloudReview",false) && prefs.getBoolean("monitoring", false) && prefs.getString("runId", null) == runId
         fun failed(message:String) {
             if (onAssessment!=null) Handler(Looper.getMainLooper()).post {
-                if (active()) onAssessment(message)
+                if (active()) onAssessment(message,false)
             }
         }
         sender.execute {
@@ -139,7 +144,7 @@ internal object SignalDelivery {
                                     " · ${review.orEmpty().lines().count { it.startsWith("Citizen:") }} replies" +
                                     if (result.optBoolean("warning")) " · warning issued" else ""
                             }
-                            Handler(Looper.getMainLooper()).post { if (active()) onAssessment(status) }
+                            Handler(Looper.getMainLooper()).post { if (active()) onAssessment(status,result.optBoolean("warning")) }
                         }
                         val receipt = "$observedAt · $kind · $category · " +
                             if (result.optString("reason").startsWith("Assessment unavailable")) "AI unavailable" else "score " + result.getInt("riskScore")

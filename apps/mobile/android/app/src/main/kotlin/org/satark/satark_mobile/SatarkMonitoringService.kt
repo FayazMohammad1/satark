@@ -76,6 +76,12 @@ class SatarkMonitoringService : Service() {
             else -> "other"
         }
         val at = java.time.Instant.ofEpochMilli(time)
+        val request = AppRequests.match(foreground,category=="payment",at)
+        if (request!=null) {
+            SignalDelivery.send(this,"app_foreground","usage_access",category,observedAt=at,
+                detail="opened:"+request.label,requested=request)
+            return
+        }
         if (remote && CloudReview.related(at,"access") == null) return
         if (category == "payment") SignalDelivery.paymentOpened(this,at)
         SignalDelivery.send(this, "app_foreground", "usage_access", category, observedAt = java.time.Instant.ofEpochMilli(time),

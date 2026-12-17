@@ -12,6 +12,15 @@ internal class ChatProbe {
             .filter { it.isNotBlank() }.take(24).joinToString("\n").take(1200)
     }
 
+    fun finishCapture(reason:String, order:List<Pair<Boolean,String>>, submit:()->Unit) {
+        if (!active) return
+        stop(reason)
+        if (reason !in setOf("Stopped","Android stopped sharing","One-minute check complete") ||
+            latest.isBlank() || order.isEmpty()) return
+        bubbles=order.takeLast(20).map { (mine,text) -> Bubble(if (mine) Side.ME else Side.THEM,text) }
+        submit()
+    }
+
     var assessment = ""
     var checks = 0
     var headers = 0

@@ -221,6 +221,56 @@ void main() {
     for (final choice in ['scam', 'known', 'genuine', 'unsure']) {
       expect(await feedback(choice), 200);
     }
+    const peer = '10000000-0000-4000-8000-000000000008';
+    await signal(
+      61,
+      'notification_event',
+      'notification_listener',
+      'messaging',
+      sender: peer,
+      detail: 'wa,request:Telegram',
+    );
+    await messageFrom(62, stranger, []);
+    await signal(63, 'app_foreground', 'usage_access', 'other');
+    Future<Map<String, dynamic>> opened(int i, String app) => signal(
+      i,
+      'app_foreground',
+      'usage_access',
+      'messaging',
+      detail: 'opened:$app',
+      contextSender: peer,
+    );
+    expect((await opened(64, 'Skype'))['warning'], false);
+    final linked = await opened(65, 'Telegram');
+    expect(linked['warning'], true);
+    expect(
+      linked['reason'],
+      contains(
+        'On WhatsApp, the sender asked to open Telegram. The user then opened Telegram.',
+      ),
+    );
+    expect((await opened(66, 'Telegram'))['warning'], false);
+    await signal(
+      67,
+      'notification_event',
+      'notification_listener',
+      'messaging',
+      sender: peer,
+      detail: 'sms,request:PhonePe',
+    );
+    await signal(68, 'app_foreground', 'usage_access', 'other');
+    await messageFrom(69, stranger, []);
+    final linkedPayment = await signal(
+      70,
+      'app_foreground',
+      'usage_access',
+      'payment',
+      detail: 'opened:PhonePe',
+      contextSender: peer,
+    );
+    expect(linkedPayment['warning'], true);
+    expect(linkedPayment['reason'], contains('On SMS'));
+    expect(linkedPayment['reason'], contains('No payment is confirmed.'));
     expect((await openPayment(15))['warning'], false);
     expect(await openPayment(14), warning);
     await messageFrom(16, stranger, ['reply_declined']);

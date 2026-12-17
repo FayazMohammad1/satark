@@ -4,6 +4,42 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatRecoveryTest {
+    @Test fun screenReviewFiltersRepliesAndRequiresAMatchedChat() {
+        val sender=java.util.UUID.randomUUID()
+        fun review(order:List<Pair<Boolean,String>>) = CloudReview.context(
+            java.util.UUID.randomUUID(),sender,java.time.Instant.now(),"screen_share","messaging",
+            null,false,"wa,screen",order)
+        assertNull(review(emptyList()))
+        val text=review(listOf(false to "[sensitive message omitted]",true to "private reply"))!!
+        assertTrue(text.contains("[sensitive reply omitted]"))
+        assertFalse(text.contains("private reply"))
+    }
+
+    @Test fun stopAndTimeoutAutomaticallyScoreOnce() {
+        for (reason in listOf("Stopped","Android stopped sharing","One-minute check complete")) {
+            val probe=ChatProbe()
+            val order=listOf(false to "Pay now")
+            var sends=0
+            probe.start(1)
+            probe.recognized(listOf("Pay now"),100)
+            assertEquals(0,sends)
+            probe.finishCapture(reason,order) { sends++ }
+            assertEquals(1,sends)
+            probe.finishCapture("Stopped",order) { sends++ }
+            assertEquals(1,sends)
+        }
+    }
+
+    @Test fun lockedFailedOrUnmatchedCaptureStaysLocal() {
+        for (reason in listOf("Screen locked","Access ended","Service ended","Stopped")) {
+            val probe=ChatProbe()
+            probe.start(1)
+            probe.recognized(listOf("Hello"),100)
+            val order=if (reason=="Stopped") emptyList() else listOf(false to "Hello")
+            probe.finishCapture(reason,order) { fail("Unexpected upload") }
+        }
+    }
+
     private class Frame : AutoCloseable {
         var released=false
         override fun close() { released=true }

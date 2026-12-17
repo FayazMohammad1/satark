@@ -49,7 +49,7 @@ internal class ChatFeed {
 internal class ChatSession(private val app:Context,private val match:ChatInvite.Match) {
     private val feed=ChatFeed()
     private var lastSeen=0L
-    private var sequence=0
+
     val waiting get()=feed.waiting
     var pendingFrame: ChatFrame?=null
         private set
@@ -77,28 +77,33 @@ internal class ChatSession(private val app:Context,private val match:ChatInvite.
         val frame=pendingFrame ?: return
         if (now-lastSeen>15000 || !probe.active) return
         val known=CloudReview.whatsappMessages(match.sender,Instant.now())
-        val batch=feed.observe(frame.bubbles,known,now)
-        if (batch.isEmpty()) {
-            if (!feed.matched) probe.assessment="Show the original WhatsApp notification message in the open chat."
-            else if (probe.assessment.startsWith("Waiting") || probe.assessment.startsWith("Show")) {
-                probe.assessment="Number matched · waiting for new messages"
-            }
+        feed.observe(frame.bubbles,known,now)
+        probe.assessment=if (feed.matched) "Matched · automatic scoring when sharing ends"
+            else "Show the original WhatsApp notification message in the open chat."
+    }
+
+    val order get()=feed.order
+    fun ready() = feed.matched && pendingFrame!=null
+
+    fun send(probe:ChatProbe) {
+        val current=ChatInvite.current(app)
+        val number=pendingFrame?.number
+        if (!ready() || current?.sender!=match.sender || current.run!=match.run || current.app!=match.app ||
+            NotificationEvidence.unsavedRef(app,number)!=match.sender) {
+            probe.assessment="Chat or access changed. Start a new check."
             return
         }
-        probe.submitted+=batch.size
-        val session=probe.started
-        val request=++sequence
-        probe.assessment="Checking filtered messages…"
-        val time=Instant.now().minusMillis(batch.size.toLong())
-        batch.forEachIndexed { index,turn ->
-            val final=index==batch.lastIndex
-            val tags=listOf("wa","screen",turn.tags).filter { it.isNotEmpty() }.joinToString(",")
-            SignalDelivery.send(app,"notification_event","manual","messaging",match.sender,
-                observedAt=time.plusMillis(index.toLong()),preview=turn.text,reply=turn.side==Side.ME,
-                detail=tags,assess=final,screenOrder=if (final) feed.order else emptyList(),onAssessment=if (!final) null else { result ->
-                    if (probe.started==session && request==sequence && probe.latest.isNotBlank()) probe.assessment=result
-                })
+        val started=probe.started
+        probe.submitted=feed.order.size
+        probe.assessment="Sending filtered chat to Gemini…"
+        SignalDelivery.send(app,"screen_share","manual","messaging",match.sender,
+            detail="wa,screen",screenOrder=feed.order) { result, warned ->
+            if (probe.started==started && probe.latest.isNotBlank()) {
+                probe.assessment=result
+                app.getSharedPreferences("signal_debug",0).edit().putString("chatDiagnostics",probe.diagnostics()).apply()
+                // High-risk results already have a warning with feedback actions.
+                if (!warned) ChatProbeService.showResult(app,result)
+            }
         }
-        feed.sync(CloudReview.whatsappMessages(match.sender,Instant.now()))
     }
 }

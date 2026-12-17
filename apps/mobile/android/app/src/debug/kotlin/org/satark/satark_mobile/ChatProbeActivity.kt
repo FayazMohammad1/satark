@@ -22,7 +22,6 @@ class ChatProbeActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var preview: TextView
     private lateinit var conversation: LinearLayout
-    private lateinit var consent: CheckBox
     private lateinit var hindi: CheckBox
     private var candidate: ChatInvite.Match? = null
     private var reviewRequested=false
@@ -112,16 +111,8 @@ class ChatProbeActivity : Activity() {
         line("Live Chat Shield",23f,true)
         line("Choose One app → WhatsApp. Keep the number and latest message visible. Share only with everyone’s consent.",15f)
         info=line("For 60 seconds, Satark checks the visible chat every 5 seconds. Images stay on this phone. Stop from the notification.",14f)
-        consent=CheckBox(this).apply {
-            text="Use Gemini for this session"
-            setTextColor(ink)
-            setTypeface(null,Typeface.BOLD)
-            isSaveEnabled=false
-            minHeight=dp(48)
-            body.addView(this)
-        }
         if (candidate==null) line("AI needs a recent unsaved WhatsApp notification, monitoring and AI scoring. Local review is available.",14f)
-        else line("Gemini receives filtered visible messages and new replies. Private details may remain. Satark uses 30 minutes of context and shares a high-risk summary with linked family.",14f)
+        else line("When you stop or 60 seconds pass, Satark automatically sends up to 20 filtered messages to Gemini. Private details may remain. At 60/100 or higher, you get a warning and linked family gets a summary.",14f)
         hindi=CheckBox(this).apply {
             text="Read Hindi and English"
             setTextColor(ink)
@@ -131,7 +122,7 @@ class ChatProbeActivity : Activity() {
         }
         start=button("Start screen sharing",true) {
             if (probe.active) stopCapture() else {
-                reviewRequested=consent.isChecked
+                reviewRequested=candidate!=null
                 useHindi=hindi.isChecked
                 begin()
             }
@@ -172,14 +163,17 @@ class ChatProbeActivity : Activity() {
         val now = SystemClock.elapsedRealtime()
         probe.expire(now)
         start.isEnabled = !launching && !waiting && !testing && !requestingNotifications && !requestingUsage
-        start.text = if (probe.active) "Stop sharing" else "Start screen sharing"
+        start.text = when {
+            probe.active -> "Stop sharing"
+            candidate!=null -> "Start sharing and auto-score"
+            else -> "Start local sharing"
+        }
         done.text=if (probe.active && !testing) "Close and keep sharing" else if (probe.latest.isEmpty()) "Cancel" else "Done"
         sample.isEnabled=start.isEnabled && !probe.active
         info.visibility=if (probe.latest.isEmpty()) View.VISIBLE else View.GONE
         clear.visibility=if (probe.latest.isNotEmpty() && !probe.active) View.VISIBLE else View.GONE
         preview.visibility=if (probe.active || probe.scans>0 || probe.lastGate.isNotBlank()) View.VISIBLE else View.GONE
         status.visibility=if (probe.status=="Ready" && !waiting && !launching) View.GONE else View.VISIBLE
-        consent.isEnabled=sample.isEnabled && candidate!=null
         hindi.isEnabled=sample.isEnabled
         clear.isEnabled = sample.isEnabled && probe.latest.isNotEmpty()
         val remaining = ((ChatProbe.LIMIT-now+probe.started)/1000).coerceAtLeast(0)
@@ -231,7 +225,6 @@ class ChatProbeActivity : Activity() {
         if (probe.active || waiting) return
         probe.clear()
         if (reviewRequested && !matchesCurrent()) {
-            consent.isChecked=false
             probe.stop("The chat changed. Reopen the shield for the latest message.")
         } else if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
             requestingNotifications=true
@@ -265,10 +258,8 @@ class ChatProbeActivity : Activity() {
         val review=reviewRequested
         if (review && !matchesCurrent()) {
             probe.stop("Chat changed. Reopen the shield to check the new chat.")
-            consent.isChecked=false
             return
         }
-        consent.isChecked=false
         runCatching {
             startForegroundService(Intent(this,ChatProbeService::class.java).putExtra("grant",data).putExtra("since",since)
                 .putExtra("hindi",useHindi).putExtra("review",review)
@@ -290,7 +281,7 @@ class ChatProbeActivity : Activity() {
     }
 
     private fun stopCapture() {
-        stopService(Intent(this,ChatProbeService::class.java))
+        startService(Intent(this,ChatProbeService::class.java).setAction(ChatProbeService.STOP))
     }
 
     private fun matchesCurrent():Boolean {
