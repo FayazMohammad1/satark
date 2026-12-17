@@ -2,6 +2,7 @@
 import {useEffect, useRef, useState} from "react";
 import {analyze, importChat, stream, type Analysis, type Intervention, type Upload} from "../../../packages/contracts/generated/typescript/public";
 import corpus from "../../../eval/chats.json";
+import {Banner} from "../components/identity";
 import {Button} from "../components/button";
 
 const demos = corpus.filter(c => c.demo);
@@ -87,9 +88,8 @@ export default function Shield() {
   }
   const frames=(state?.frames || []).slice(0,visible);
   const latest=frames.at(-1), score=latest?.score ?? 0;
-  return <><header><div className="wrap brand"><span className="mark" aria-hidden="true">S</span>Satark<span className="divider"/><span className="product">Conversation Shield</span></div></header>
-    <main className="wrap"><div className="intro"><div className="eyebrow"><i/> CONVERSATION SHIELD</div><h1>Conversation review</h1>
-      <p>Follow how a conversation changes, one message at a time.</p></div>
+  return <main className="wrap dashboard">
+    <Banner title="Conversation review" description="Check a chat for signs of pressure, threats or requests for money."/>
     <div className="layout"><aside><section className="panel input"><h2>Chat source</h2>
       <div className="tabs">{(["demo","paste","file"] as const).map(t=><Button key={t} aria-pressed={tab===t} disabled={busy} onClick={()=>setTab(t)}>{t==="demo"?"Demo":t==="paste"?"Paste text":"Upload"}</Button>)}</div>
       {tab==="demo"?<fieldset disabled={busy}><legend>Synthetic conversations</legend>{demoNames.map((n,i)=><label className="choice" key={n}>
@@ -99,7 +99,7 @@ export default function Shield() {
        <small>Download a synthetic <a href="/samples/kyc.png" download>screenshot</a> or <a href="/samples/kyc.wav" download>recording</a>. Audio requires Whisper credentials.</small></>}
       <Button className="primary" disabled={busy || (tab==="paste"&&!paste.trim()) || (tab==="file"&&!file)} onClick={submit}>{busy?"Analysing…":"Analyse conversation"}<span aria-hidden="true">→</span></Button>
       {error&&<p role="alert">{error}</p>}</section>
-      <section className="risk panel"><h2>Risk meter</h2><div className="score" aria-live="polite">{state?score:"—"}<small>/ 100</small></div>
+      <section className="risk panel" data-level={score>=60?"high":score>=25?"watch":"low"}><h2>Risk meter</h2><div className="score" aria-live="polite">{state?score:"—"}<small>/ 100</small></div>
       <meter aria-label="Conversation risk" min={0} max={100} value={score}/><p>{latest?title(latest.label.stage):"Waiting for analysis"}</p>
       {latest?.intervention && latest.intervention !== "none" &&
         <div className="warning" role="status" lang={lang}>{warnings[latest.intervention][lang]}</div>}
@@ -107,9 +107,9 @@ export default function Shield() {
       </section></aside>
       <section className="panel timeline"><div className="head"><h2>Stage timeline</h2><select aria-label="Explanation language" value={lang} onChange={e=>setLang(e.target.value as "en"|"ta")}><option value="en">English</option><option value="ta">தமிழ்</option></select></div>
       {frames.length===0?<div className="preview"><h3>{tab==="demo"?demoNames[selected]:"Conversation stages"}</h3><p>{tab==="demo"?"Message preview":"Analyse a synthetic chat to see its timeline."}</p>
-      {tab==="demo"&&demos[selected].messages.map((m,i)=><div className="line" key={i}><span className="dot"/><blockquote>{m.text}</blockquote></div>)}</div>:
+      {tab==="demo"&&demos[selected].messages.map((m,i)=><div className="line" key={i}><span className="dot">{String(i+1).padStart(2,"0")}</span><blockquote>{m.text}</blockquote></div>)}</div>:
       <ol>{frames.map(({message,label,score:s},i)=><li key={message.message_id}><div className="row"><strong>{title(label.stage)}</strong><span className="points">{s} / 100</span></div>
         <small>{message.sender==="user"?"You":"Sender"} · Message {i+1}{message.ts&&" · "+message.ts}</small><blockquote>{message.text}</blockquote>
         <p lang={lang}>{lang==="en"?label.explanation_en:label.explanation_local}</p>{label.tactics.map(t=><span className="tag" key={t}>{t.replaceAll("_"," ")}</span>)}</li>)}</ol>}</section>
-    </div></main></>;
+    </div></main>;
 }

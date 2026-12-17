@@ -42,7 +42,7 @@ export default function SessionThread({alert,busy,markSeen,expanded}:{
   const noSummary=entries.some(e=>e.kind==="notification_call") &&
     !entries.some(e=>e.transcript || /^(AI call summary|Citizen’s call summary)/.test(e.note));
   const start=timeline.at(-1)?.time??alert.created;
-  return <article className="session-card">
+  return <article className="session-card" data-unread={!alert.acknowledged}>
     <div className="session-heading">
       <time dateTime={start}>Session · {stamp(start)}</time>
       <small>Updated {stamp(new Date(latest(alert)).toISOString())}</small>

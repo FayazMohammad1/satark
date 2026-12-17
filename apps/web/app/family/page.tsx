@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState} from "react";
 import {acceptContact,acknowledge,contacts,familyAlerts,inviteContact,revokeContact,type Contact,type FamilyAlert} from "../../../../packages/contracts/generated/typescript/public";
 import "./inbox.css";
 import SessionThread,{latest} from "./SessionThread";
+import {Banner} from "../../components/identity";
 import {useAccount} from "../../components/session";
 
 export default function Family() {
@@ -24,10 +25,11 @@ export default function Family() {
   const active=circle.filter(c=>c.state==="active");
   const current=active.find(c=>c.id===selected) ?? active.find(c=>c.citizen===alerts[0]?.citizen) ?? active[0];
   const thread=alerts.filter(a=>a.citizen===current?.citizen);
+  const unread=alerts.filter(alert=>!alert.acknowledged).length;
   if (isFamily) return <main className="wrap inbox">
-    <div className="inbox-title"><h1>Family dashboard</h1>
+    <Banner title="Family dashboard" description={unread ? unread+" "+(unread===1?"alert needs":"alerts need")+" your attention." : "No alerts waiting for acknowledgement."}>
       <button disabled={busy} onClick={()=>act(refresh())}>Refresh alerts</button>
-    </div>
+    </Banner>
     {error&&<p role="alert">{error}</p>}
     {circle.filter(c=>c.state==="pending").map(c=><section className="invite" key={c.id}>
       <h2>{c.citizen} invited you to their Trusted Circle</h2>
@@ -50,7 +52,7 @@ export default function Family() {
       </aside>
       <section className="thread">
         <div className="thread-top"><div><h2>{current?.citizen ?? "Family alerts"}</h2>
-          <small>Activity updates every 15 seconds</small></div>
+          <small className="sync">Updates every 15 seconds</small></div>
           {current&&<button disabled={busy} onClick={()=>act(revokeContact(current.id))}>Revoke consent</button>}
         </div>
         <div className="history" aria-live="polite">
@@ -61,7 +63,7 @@ export default function Family() {
       </section>
     </div>
   </main>;
-  return <main className="wrap phase"><h1>Trusted Circle</h1>
+  return <main className="wrap phase"><Banner title="Trusted Circle" description="Choose up to three people to receive your high-risk alerts."/>
     <section className="panel"><h2>Your trusted contacts</h2>
       <form onSubmit={e=>{e.preventDefault();void act(inviteContact({username:target}));}}>
         <label>Family account<select value={target} onChange={e=>setTarget(e.target.value)}>

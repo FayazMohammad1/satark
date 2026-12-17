@@ -2,7 +2,7 @@ package org.satark.satark_mobile
 
 /** Coordinates are in the shared window, before any crop. */
 internal data class ChatLine(val text:String, val left:Int, val top:Int, val right:Int, val bottom:Int,
-    val tint: Int = 0) {
+    val tint: Int = 0, val edge:Side = Side.UNKNOWN, val separate:Boolean = false) {
     val height get() = (bottom-top).coerceAtLeast(1)
 }
 internal enum class Side(val label:String) { THEM("Left · Other person"), ME("Right · You"), UNKNOWN("Unclear") }
@@ -86,13 +86,16 @@ internal object ChatLayout {
             if (line.top>height*.53 && (key(text) in setOf("qwertyuiop","asdfghjkl","zxcvbnm","english","englishus","englishindia") ||
                 Regex("""^(?:[A-Za-z]\s+){3,}[A-Za-z]$""").matches(text))) continue
             val next = when {
+                line.edge!=Side.UNKNOWN -> line.edge
                 line.left<=width*.125 -> Side.THEM
                 line.right>=width*.84 || line.left>=width*.55 -> Side.ME
                 line.tint==1 && line.left>=width*.15 -> Side.ME
                 else -> Side.UNKNOWN
             }
             val last = prev
-            val wrap = last!=null && !closed && line.top-last.bottom<=maxOf(last.height,line.height)*.65 &&
+            val heightLimit=if (last?.edge==next && next!=Side.UNKNOWN && line.edge==next) .90 else .65
+            val wrap = last!=null && !closed && !line.separate &&
+                line.top-last.bottom<=maxOf(last.height,line.height)*heightLimit &&
                 kotlin.math.abs(line.left-last.left)<width*.045 && (side==next || next==Side.UNKNOWN)
             if (!wrap) { flush(); side=next }
             if (paragraph.isNotEmpty()) paragraph.append(' ')
@@ -117,22 +120,30 @@ internal class ChatHistory {
         fun same(a:Bubble,b:Bubble) = a.side==b.side &&
             (a.stamp==null || b.stamp==null || a.stamp==b.stamp) && ChatLayout.alike(a.key,b.key)
 
-        // Align occurrences, not unique strings. Prefer the longest contiguous match,
-        // then the newest history row and earliest page end (a second "Hi" is new).
+        // Match occurrences in order, tolerating a dropped or reflowed OCR line in
+        // the middle. Only a suffix beyond the last aligned bubble can be new.
+        // Prefer the newest history anchor, then the earliest matching page end
+        // so a second visible copy of the same message still counts.
         var start=0
         if (rows.isNotEmpty()) {
             var best=0
             var end=-1
-            for (i in rows.indices) for (j in page.indices) {
-                if (!same(rows[i],page[j])) continue
-                var n=1
-                while (n<=i && n<=j && same(rows[i-n],page[j-n])) n++
-                if (n==page.size) return emptyList()
-                if (n>best || n==best && i>end) {
-                    best=n
-                    end=i
-                    start=j+1
+            var previous=IntArray(page.size+1)
+            for (i in rows.indices) {
+                val current=IntArray(page.size+1)
+                for (j in page.indices) {
+                    if (same(rows[i],page[j])) {
+                        val count=previous[j]+1
+                        current[j+1]=count
+                        if (count==page.size) return emptyList()
+                        if (count>best || count==best && i>end) {
+                            best=count
+                            end=i
+                            start=j+1
+                        }
+                    } else current[j+1]=maxOf(previous[j+1],current[j])
                 }
+                previous=current
             }
             if (best==0 || end<rows.size-5) return emptyList()
         }

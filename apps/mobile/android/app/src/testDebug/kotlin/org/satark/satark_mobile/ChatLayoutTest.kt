@@ -51,9 +51,36 @@ class ChatLayoutTest {
         val feed=ChatFeed()
         val known=listOf(false to hello.text)
         assertEquals(listOf(request),feed.observe(listOf(hello,request),known,1))
-        assertTrue(feed.observe(listOf(request,reply),known,12000).isEmpty())
+        assertTrue(feed.observe(listOf(request,reply),known,5000).isEmpty())
         val message=Bubble(Side.THEM,"Please call back")
-        assertEquals(listOf(reply),feed.observe(listOf(request,reply,message),known+(false to message.text),12001))
+        assertEquals(listOf(reply),feed.observe(listOf(request,reply,message),known+(false to message.text),5001))
+    }
+
+    @Test fun missingMiddleLineAndRepaintDoNotRepeatAnEarlierDemand() {
+        val feed=ChatFeed()
+        val known=listOf(false to hello.text)
+        val extra=Bubble(Side.ME,"Please explain")
+        val initial=listOf(hello,reply,extra,request)
+        assertEquals(initial.drop(1),feed.observe(initial,known,0))
+        val partial=listOf(hello,reply,request)
+        assertTrue(feed.observe(partial,known,5000).isEmpty())
+        val newTurn=Bubble(Side.THEM,"Keep this secret")
+        assertEquals(listOf(newTurn),feed.observe(partial+newTurn,known,10000))
+        assertTrue(feed.observe(initial+newTurn,known,15000).isEmpty())
+        assertEquals(listOf(newTurn),feed.observe(initial+newTurn+newTurn,known,20000))
+    }
+
+    @Test fun oneAssessmentBatchPerChangedFiveSecondWindow() {
+        val feed=ChatFeed()
+        val known=listOf(false to hello.text)
+        val page=listOf(hello,request)
+        assertEquals(listOf(request),feed.observe(page,known,0))
+        // As in ChatSession, reflect the first submitted demand in CloudReview.
+        val reviewed=known+(false to request.text)
+        feed.sync(reviewed)
+        assertTrue(feed.observe(page+reply,reviewed,4999).isEmpty())
+        assertEquals(listOf(reply),feed.observe(page+reply,reviewed,5000))
+        assertTrue(feed.observe(page+reply,reviewed,10000).isEmpty())
     }
 
     @Test fun samePeerContextCarriesScreenUncertaintyAndFiltersSecrets() {

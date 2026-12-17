@@ -62,12 +62,13 @@ internal object PostCallShield {
             setTextColor(Color.WHITE)
             textSize = 14f
             setPadding(dp(12),dp(8),dp(12),dp(8))
-            background = GradientDrawable().apply { setColor(0xff143d38.toInt()); cornerRadius = dp(16).toFloat() }
+            background = GradientDrawable().apply { setColor(if (app.nightMode()) 0xff254650.toInt() else 0xff133840.toInt()); cornerRadius = dp(16).toFloat() }
         }
         val button = ImageButton(app).apply {
             contentDescription = "Check a recording of the last call"
+            elevation=dp(5).toFloat()
             setImageResource(R.drawable.post_call_shield)
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xff106751.toInt()) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (app.nightMode()) 0xff205952.toInt() else 0xff00665b.toInt()) }
         }
         layout.addView(hint)
         layout.addView(button,dp(54),dp(54))

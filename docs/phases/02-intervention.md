@@ -161,3 +161,11 @@ This machine used the existing temporary Playwright dependencies and installed C
 ```sh
 NODE_PATH=/private/tmp/satark-web-call node /private/tmp/satark-web-call/@playwright/test/cli.js test --config=/private/tmp/satark-web-call/check.cjs --output=/private/tmp/satark-web-call/results family-threads.spec.ts
 ```
+
+### Dashboard redesign
+
+December 17, 2026. Citizen review, sign-in, Trusted Circle, the family inbox and mock payment screens now use the system light or dark setting. A shared shield mark, teal header, responsive panels and clearer source selection connect the two dashboards. Family shows the outstanding acknowledgement count and visible unread indicators. Calls, payment activity and messages remain left aligned. The [single chat summary](#whatsapp-chat-summary), polling, privacy and acknowledgement rules are unchanged.
+
+- apps/web/components/identity.tsx owns the shared mark and banner, components/session.tsx the sign-in and account navigation. app/page.tsx and app/style.css handle the citizen timeline, risk display and shared theme variables. app/family/page.tsx, SessionThread.tsx and inbox.css handle contacts, session state and responsive alert cards.
+- Existing Next.js session and alert calls still go to Java core and its PostgreSQL tables. No API, AI, database, dependency or third-party configuration change. See the [Android counterpart](03-mobile.md#shortcut-launch-and-android-redesign).
+- Reused the [Node 26 and Docker commands](#whatsapp-chat-summary) from root including the targeted web rebuild, health request and existing Chrome runner. The production build succeeded and health returned OK. All seven tests in apps/web/tests/family-threads.spec.ts passed. Two new tests cover both dashboards at 360 pixels and both color schemes. Inspected desktop and phone previews with synthetic records, removed a low-contrast background transition and verified the refreshed views. The live dashboard is at http://127.0.0.1:3000/family.

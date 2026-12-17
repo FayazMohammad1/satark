@@ -39,7 +39,7 @@ internal class ChatOcr(hindi:Boolean=false) : AutoCloseable {
                             line.boundingBox?.let { b -> ChatLine(line.text,b.left,b.top,b.right,b.bottom,tint(bitmap,b)) }
                         }
                     }
-                    ChatLayout.parse(lines,bitmap.width,bitmap.height)
+                    ChatLayout.parse(withBubbleEdges(bitmap,lines),bitmap.width,bitmap.height)
                 }.getOrNull()
                 if (frame==null || frame.number!=null || frame.bubbles.isEmpty()) {
                     bitmap.recycle()
@@ -155,10 +155,64 @@ internal class ChatOcr(hindi:Boolean=false) : AutoCloseable {
             return false
         }
 
+        // Estimate the bubble boundary independently of the glyph position. A line near
+        // the centre can belong to a wide incoming bubble or a short outgoing reply.
+        internal fun withBubbleEdges(bitmap:Bitmap, lines:List<ChatLine>):List<ChatLine> {
+            val w=bitmap.width
+            val pad=maxOf(2,w/200)
+            val pixels=IntArray(w)
+            fun similar(a:Int,b:Int) = kotlin.math.abs(Color.red(a)-Color.red(b))<=6 &&
+                kotlin.math.abs(Color.green(a)-Color.green(b))<=6 &&
+                kotlin.math.abs(Color.blue(a)-Color.blue(b))<=6
+            var previous:ChatLine?=null
+            return lines.sortedBy { it.top }.map { line ->
+                val mid=((line.left+line.right)/2).coerceIn(0,w-1)
+                var side=Side.UNKNOWN
+                var fill=0
+                for (y in intArrayOf(line.top-pad,line.bottom+pad,line.top-1,line.bottom)) {
+                    if (y !in 0 until bitmap.height) continue
+                    bitmap.getPixels(pixels,0,w,0,y,w,1)
+                    val color=pixels[mid]
+                    var left=mid
+                    var right=mid
+                    while (left>0 && similar(color,pixels[left-1])) left--
+                    while (right<w-1 && similar(color,pixels[right+1])) right++
+                    if (left>line.left+pad || right<line.right-pad || right-left<w*.09) continue
+                    // A flat wallpaper or toolbar touching both edges is not a bubble.
+                    if (left<=w*.085 && right<w*.93 && left>0) side=Side.THEM
+                    if (right>=w*.915 && left>w*.07 && right<w-1) side=Side.ME
+                    if (side!=Side.UNKNOWN) {
+                        fill=color
+                        break
+                    }
+                }
+                val last=previous
+                var separate=false
+                if (last!=null && last.edge==side && side!=Side.UNKNOWN &&
+                    line.top-last.bottom in 2..maxOf(line.height,last.height)) {
+                    // A stripe of wallpaper between two lines closes a bubble even
+                    // when their clocks are unreadable and the text is identical.
+                    val x=maxOf(line.left,last.left).coerceIn(0,w-1)
+                    val end=minOf(line.right,last.right).coerceIn(0,w)
+                    if (end-x>pad*3) {
+                        var gap=0
+                        for (y in maxOf(0,last.bottom) until minOf(bitmap.height,line.top)) {
+                            bitmap.getPixels(pixels,0,end-x,x,y,end-x,1)
+                            if ((0 until end-x step pad).none { similar(pixels[it],fill) }) gap++ else gap=0
+                            if (gap>=2) { separate=true; break }
+                        }
+                    }
+                }
+                line.copy(edge=side,separate=separate).also { previous=it }
+            }
+        }
+
         fun fingerprint(bitmap: Bitmap): Int {
-            val small = Bitmap.createScaledBitmap(bitmap,64,96,true)
-            val pixels = IntArray(64*96)
-            small.getPixels(pixels,0,64,0,0,64,96)
+            // Retain the contact title for identity changes and enough pixels to
+            // notice a short reply. Ignore the very top system status strip.
+            val small = Bitmap.createScaledBitmap(bitmap,256,512,true)
+            val pixels = IntArray(256*504)
+            small.getPixels(pixels,0,256,0,8,256,504)
             if (small !== bitmap) small.recycle()
             return pixels.contentHashCode()
         }

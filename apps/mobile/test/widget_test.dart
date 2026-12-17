@@ -83,6 +83,7 @@ void main() {
     WidgetTester tester,
     MockClientHandler handler, {
     bool checks = false,
+    bool access = true,
   }) async {
     var language = 'en';
     var screening = false;
@@ -96,7 +97,7 @@ void main() {
         'requestCallScreeningRole' => screening = true,
         'permissionStatus' => {
           'language_$language': true,
-          'usageAccess': false,
+          'usageAccess': access,
           'notificationAccess': false,
           'callScreening': screening,
           'callChecks': checks,
@@ -127,8 +128,63 @@ void main() {
     headers: {'set-cookie': 'satark_session=test; Path=/; HttpOnly'},
   );
 
+  testWidgets('system night mode and optional monitoring permissions', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.platformBrightnessTestValue =
+        Brightness.dark;
+    addTearDown(
+      tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
+    );
+    await open(
+      tester,
+      (request) async => request.url.path.endsWith('/login')
+          ? login('citizen')
+          : http.Response('{"id":"phone","token":"synthetic"}', 200),
+      access: false,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.text('Pair this phone to enable monitoring'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start background monitoring'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose what to monitor'), findsOneWidget);
+    await tester.ensureVisible(find.text('Not now'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start background monitoring'), findsOneWidget);
+    expect(find.text('Analyse chat'), findsOneWidget);
+  });
+
+  testWidgets(
+    'compact phone can switch sections and return to the same draft',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 760));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await open(tester, (_) async => login('citizen'));
+      await tester.enterText(find.byType(TextField), 'Synthetic draft');
+      await tester.pumpAndSettle();
+      for (final section in ['Protection', 'Settings', 'Home']) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(section),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Synthetic draft'), findsOneWidget);
+    },
+  );
+
   testWidgets('citizen selects Telugu without location access', (tester) async {
     await open(tester, (_) async => login('citizen'));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
     final field = find.byType(DropdownButtonFormField<String>);
     await tester.scrollUntilVisible(
       field,
@@ -195,6 +251,9 @@ void main() {
       });
       await tester.enterText(find.byType(TextField), 'You: Hello');
       for (var attempt = 0; attempt < 2; attempt++) {
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Analyse chat'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Analyse chat'));
         await tester.pumpAndSettle();
       }
@@ -224,7 +283,9 @@ void main() {
         'Start background monitoring',
         'Stop background monitoring',
       ]) {
+        await tester.pumpAndSettle();
         await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
       }
@@ -242,7 +303,9 @@ void main() {
         return http.Response('{"score":81,"reason":"deception"}', 200);
       });
       await tester.enterText(find.byType(TextField), 'Test conversation');
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('AI conversation review'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('AI conversation review'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send for AI scoring'));
@@ -265,7 +328,7 @@ void main() {
     'one-tap call checks start disabled and require a paired device',
     (tester) async {
       await open(tester, (_) async => login('citizen'));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -360));
+      await tester.tap(find.text('Protection'));
       await tester.pumpAndSettle();
       final control = tester.widget<SwitchListTile>(
         find.widgetWithText(SwitchListTile, 'One-tap call checks'),
@@ -280,7 +343,9 @@ void main() {
     (tester) async {
       await open(tester, (_) async => login('citizen'), checks: true);
       final setup = find.text('Set up cellular calls');
-      await tester.drag(find.byType(ListView).first, const Offset(0, -460));
+      await tester.tap(find.text('Protection'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(setup);
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Cellular call prompts are off'),
@@ -315,6 +380,9 @@ void main() {
           : http.Response('{}', 401),
     );
     await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Analyse chat'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Analyse chat'));
     await tester.pumpAndSettle();
     expect(find.text('Your session expired. Sign in again.'), findsOneWidget);

@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**December 17, 2026 · Android pilot working, Phase 3 still open.** The user confirmed the Live Chat Shield test on I2202. The [latest change](docs/phases/02-intervention.md#whatsapp-chat-summary) is web only. The family dashboard shows one WhatsApp chat summary for the alert, retaining other activity. Local production web rebuild healthy. Five family browser tests passed. The existing demo inbox rendered one summary and no repeated screen notes from 25 observations. Refresh an already open tab. The installed Android APK is unchanged.
+**December 17, 2026 · Android and dashboard refresh installed locally.** The user reported the first shortcut share stopped while the second worked. The [Android launch and navigation update](docs/phases/03-mobile.md#shortcut-launch-and-android-redesign) retains the pending choice across recreation and keeps the service alive when the dialog closes. The user confirmed that the updated build worked well on retest. Satark held the caller-ID role on I2202, monitoring was active and USB returned HTTP 200. The [web redesign](docs/phases/02-intervention.md#dashboard-redesign) is running locally. Passed 18 Flutter, 39 Android unit, six Android instrumentation and seven Chrome checks. The five-second sampling and one-summary dashboard remain in place.
 
-1. Open the current workspace or run `tar -xzf satark-phase3-source.tar.gz` in an empty directory and open the extracted satark folder. The source archive includes the working versions of tracked and untracked files, preserving the relative Dart client symlink. The root .gitignore and .dockerignore exclude this local export. Read AGENTS.md, README.md, [phase index](docs/PHASES.md), [Phase 3 status](docs/phases/03-mobile.md#phase-3-acceptance-status) and the family change above. Earlier checkpoints are historical. The original workspace has uncommitted changes and untracked sources including apps/mobile, core migrations, AI review and family components. Preserve them.
+1. Use the current workspace or extract `tar -xzf satark-phase3-source.tar.gz` in an empty directory and open the satark folder. The snapshot includes the latest local changes and preserves the generated Dart client symlink. Use the latest main branch when cloning. Check the working tree before editing and preserve subsequent changes. Read AGENTS.md, README.md, [phase index](docs/PHASES.md), [Phase 3 status](docs/phases/03-mobile.md#phase-3-acceptance-status) and [family summary](docs/phases/02-intervention.md#whatsapp-chat-summary).
 2. Use Docker Compose v2. On the existing machine check health first. On a fresh host create a private root .env from .env.example and configure RISK_PROVIDER, RISK_MODEL and RISK_API_KEY for Gemini, plus SARVAM_API_KEY for speech. Keep real secrets out of chat and version control. Follow [setup](README.md#configure-optional-integrations). Existing volumes, device credentials, APKs and provider keys are outside the snapshot. A new stack needs new demo contact acceptance and phone pairing. Avoid resetting the original data.
 3. Start from the repository root. Use [Node 26 web checks](docs/phases/02-intervention.md#whatsapp-chat-summary) and [Flutter 3.44.9 / Dart 3.12.2 Android commands](docs/phases/03-mobile.md#build-and-verify-stage-31). On a fresh Flutter checkout build once before calling Gradle directly so Flutter prepares its wrapper. The USB APK points to loopback. Reapply reverse after USB reconnect. Use -s SERIAL instead of -d if multiple phones are attached.
 
@@ -19,7 +19,7 @@ adb -d reverse tcp:3000 tcp:3000
 
 **Suggested opening prompt for the next coding session**
 
-> Read AGENTS.md, README.md, PROGRESS.md under Resume here and the Phase 2 and 3 checkpoints linked there. Continue Phase 3 from the Android pilot. Inspect the working tree and running services first. Verify the remaining Android acceptance checklist and document evidence and blockers, then review the iOS upload and push gap. Preserve existing functionality. Leave OCR refinement, multi-day history, offline delivery and production telephony for later. Use synthetic data and distinguish device tests from mock tests.
+> Read AGENTS.md, README.md, PROGRESS.md under Resume here, docs/PHASES.md and the latest Phase 3 shortcut launch and Phase 2 dashboard redesign checkpoints. Inspect the current code and Git status before changes. The Android build is installed on I2202. The user confirmed the updated shield worked well. Review outstanding device checks, verify server and USB connectivity, and close the remaining Android acceptance checklist with observed results. Preserve the one-summary family dashboard and consented, text-only Gemini scoring. Park iOS upload and push, automatic live call transcription, multi-day memory and offline protection. Explain the Phase 4 plan before starting it. Update the checkpoint after changes.
 
 ## Historical checkpoints
 
@@ -127,7 +127,7 @@ See the [current status and remaining scope](docs/phases/03-mobile.md#phase-3-ac
 - [x] Deliver Android manual review, permission controls, automatic signals, model scoring, citizen warnings, family dashboard and sideloaded debug APK with widget and native tests.
 - [x] Verify a user-observed WhatsApp screen review and simplify the dashboard to one summary per eligible alert.
 - [ ] Complete the remaining physical Android acceptance checks and record end-to-end results.
-- [ ] Close the iOS upload and push gap and confirm scope for event delivery and prior-report context. Keep deferred work separate.
+- [x] Deploy five-second snapshot comparison and improved bubble reading. Park iOS upload/push, automatic live call transcription, multi-day memory and offline protection.
 
 ## Phase 4 — ScamBait, intelligence graph and recovery
 

@@ -16,6 +16,9 @@ import android.view.WindowManager
 import android.widget.TextView
 import java.util.UUID
 
+internal fun Context.nightMode() = resources.configuration.uiMode and
+    android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
 /** The shortcut opens the consent page only. It cannot start screen sharing. */
 internal object ChatInvite {
     data class Match(val app:String,val sender:UUID,val run:String,val time:Long)
@@ -51,17 +54,20 @@ internal object ChatInvite {
         val pad=(14*context.resources.displayMetrics.density).toInt()
         val label=TextView(context).apply {
             text="Check chat"
+            setTypeface(null,android.graphics.Typeface.BOLD)
+            elevation=pad*.45f
+            minHeight=(48*resources.displayMetrics.density).toInt()
             textSize=15f
             setTextColor(Color.WHITE)
             setCompoundDrawablesWithIntrinsicBounds(R.drawable.post_call_shield,0,0,0)
             compoundDrawablePadding=pad/2
             setPadding(pad,pad/2,pad,pad/2)
-            background=GradientDrawable().apply { setColor(0xff075d50.toInt()); cornerRadius=pad*2f }
+            background=GradientDrawable().apply { setColor(if (context.nightMode()) 0xff205952.toInt() else 0xff005f56.toInt()); cornerRadius=pad*2f }
             setOnLongClickListener { dismiss(); true }
             setOnClickListener {
                 runCatching {
                     context.startActivity(Intent().setClassName(context,context.packageName+".ChatProbeActivity")
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                        .putExtra("shortcut",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
                 dismiss()
             }

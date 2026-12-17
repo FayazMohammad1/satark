@@ -115,7 +115,7 @@ class ChatProbeService : Service() {
                 session=ChatSession(applicationContext,target)
             }
             val nm = getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL,"Live Chat Shield test",NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL,"Live Chat Shield",NotificationManager.IMPORTANCE_LOW))
             check(nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL).importance!=NotificationManager.IMPORTANCE_NONE)
             val stop = PendingIntent.getService(this,0,Intent(this,javaClass).setAction(STOP),PendingIntent.FLAG_IMMUTABLE)
             val open = PendingIntent.getActivity(this,0,Intent(this,ChatProbeActivity::class.java)
@@ -140,7 +140,7 @@ class ChatProbeService : Service() {
             probe.assessment=if (review) "Waiting for the matching WhatsApp number" else "Local only"
             val bounds = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
             resize(bounds.width(),bounds.height())
-            main.postDelayed({ finishTest("One-minute test completed") },ChatProbe.LIMIT)
+            main.postDelayed({ finishTest("One-minute check complete") },ChatProbe.LIMIT)
         } catch (_: Exception) {
             finishTest("Screen sharing unavailable. Check usage access, notifications and Android sharing settings.")
         }
@@ -238,7 +238,7 @@ class ChatProbeService : Service() {
         ChatInvite.capturing=false
         session=null
         probe.stop(reason)
-        getSharedPreferences("signal_debug",0).edit().putString("chatDiagnostics",probe.diagnostics()).apply()
+        getSharedPreferences("signal_debug",0).edit().putString("chatDiagnostics",probe.diagnostics()+" end="+reason).apply()
         dropFrames()
         main.removeCallbacksAndMessages(null)
         runCatching { unregisterReceiver(locked) }

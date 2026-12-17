@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <application android:usesCleartextTraffic="true">
         <activity android:name=".ChatProbeActivity" android:exported="false"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:theme="@style/ShieldDialog"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize"/>
         <service android:name=".ChatProbeService" android:exported="false"
             android:foregroundServiceType="mediaProjection"/>

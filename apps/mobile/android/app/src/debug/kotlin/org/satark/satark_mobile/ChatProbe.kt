@@ -5,7 +5,7 @@ internal class ChatProbe {
     companion object {
         const val LIMIT = 60000L
         const val RETAIN = 120000L
-        const val SAMPLE = 3000L
+        const val SAMPLE = 5000L
         fun eligible(pkg: String?) = pkg=="com.whatsapp" || pkg=="com.whatsapp.w4b"
         fun preview(lines: List<String>): String = lines.asSequence()
             .map { Protection.preview(it,false).trim() }
@@ -15,9 +15,11 @@ internal class ChatProbe {
     var assessment = ""
     var checks = 0
     var headers = 0
+    var unchanged = 0
+        private set
     var submitted = 0
     var lastGate = ""
-    val summary get() = "Scans $scans · numbers read $headers · submitted turns $submitted"
+    val summary get() = "Snapshots checked $checks · unchanged $unchanged\nRead $scans · numbers read $headers · submitted turns $submitted"
     fun received(value:ChatFrame,now:Long,review:()->Unit) {
         if (!active || now-started !in 0 until LIMIT) return
         // Local display is independent of the cloud identity gate.
@@ -85,7 +87,11 @@ internal class ChatProbe {
     }
 
     fun changed(hash: Int): Boolean {
-        if (!active || hash == lastFrame) return false
+        if (!active) return false
+        if (hash == lastFrame) {
+            unchanged++
+            return false
+        }
         lastFrame = hash
         return true
     }
@@ -108,6 +114,11 @@ internal class ChatProbe {
         status = "Could not read this frame. Retrying…"
     }
 
+    // The foreground service owns a real share. Leaving the UI only cancels a local sample.
+    fun leaveScreen(sample:Boolean) {
+        if (sample) clear()
+    }
+
     fun stop(message: String) {
         if (active && scans==0 && message!="Ready") {
             lastGate=when {
@@ -121,7 +132,7 @@ internal class ChatProbe {
         status = message
     }
 
-    fun diagnostics():String = "checks=$checks scans=$scans headers=$headers submitted=$submitted " +
+    fun diagnostics():String = "checks=$checks unchanged=$unchanged scans=$scans headers=$headers submitted=$submitted " +
         "status="+when {
             assessment.startsWith("AI risk") -> "scored"
             lastGate.contains("unreadable") -> "header"
@@ -144,6 +155,7 @@ internal class ChatProbe {
     fun clear() {
         history.clear()
         checks=0
+        unchanged=0
         headers=0
         submitted=0
         lastGate=""

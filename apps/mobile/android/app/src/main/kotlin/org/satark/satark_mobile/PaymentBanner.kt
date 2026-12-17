@@ -26,18 +26,29 @@ internal object PaymentBanner {
         val pad = (16*app.resources.displayMetrics.density).toInt()
         val banner = android.widget.LinearLayout(app).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setBackgroundColor(0xff852e19.toInt())
+            elevation=pad*.5f
+            background=android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius=pad*1.4f
+                setColor(if (app.nightMode()) 0xff4f2922.toInt() else 0xff8b3825.toInt())
+            }
+            setPadding(pad/2,0,pad/2,pad/2)
         }
         banner.addView(TextView(app).apply {
             setText("Satark     ×\n${copy.payment}")
             setTextColor(Color.WHITE)
-            setBackgroundColor(0xff852e19.toInt())
+
             textSize = 17f
             setPadding(pad,pad,pad,pad)
             setOnClickListener { clear() }
         })
         banner.addView(android.widget.Button(app).apply {
             text = copy.respond
+            isAllCaps=false
+            background=android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius=pad.toFloat()
+                setColor(0xffffeddb.toInt())
+            }
+            setTextColor(0xff622519.toInt())
             setOnClickListener {
                 runCatching { action.send() }
                 clear()

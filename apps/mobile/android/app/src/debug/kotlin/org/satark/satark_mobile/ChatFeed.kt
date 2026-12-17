@@ -39,7 +39,7 @@ internal class ChatFeed {
         if (now<next || pending.isEmpty()) return emptyList()
         if (known.filterNot { it.first }.map { it.second }.distinct().size<2 &&
             pending.none { it.side==Side.THEM }) return emptyList()
-        next=now+12000
+        next=now+ChatProbe.SAMPLE
         val result=pending.takeLast(20)
         pending.clear()
         return result

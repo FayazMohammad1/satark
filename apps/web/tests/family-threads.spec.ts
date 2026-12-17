@@ -111,3 +111,20 @@ test("screen observations share one alert summary and keep other activity",async
   await expect(cards.first().locator(".activity")).toContainText("Message received from an unsaved number.");
   await expect(cards.last().locator(".activity")).toHaveCount(0);
 });
+
+for (const role of ["family","citizen"]) {
+  test(role+" dashboard follows system theme and fits small phones",async({page})=>{
+    await page.route("**/api/session",route=>route.fulfill({json:{username:role,role}}));
+    await page.route("**/api/contacts",route=>route.fulfill({json:[{id:"contact",citizen:"citizen",state:"active"}]}));
+    await page.route("**/api/alerts/family",route=>route.fulfill({json:[]}));
+    await page.setViewportSize({width:360,height:800});
+    await page.goto(role==="family"?"/family":"/");
+    await expect(page.locator(".banner h1")).toHaveText(role==="family"?"Family dashboard":"Conversation review");
+    for (const colorScheme of ["light","dark"] as const) {
+      await page.emulateMedia({colorScheme});
+      await expect(page.locator("html")).toHaveCSS("color-scheme",colorScheme);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+      await expect(page.locator("body")).toHaveCSS("background-color",colorScheme==="dark"?"rgb(10, 23, 31)":"rgb(234, 242, 243)");
+    }
+  });
+}
